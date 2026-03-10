@@ -41,3 +41,39 @@ test('routes dot fenced blocks into the diagram renderer path', () => {
   expect(screen.getByTestId('diagram-block')).toBeInTheDocument();
   expect(screen.getByText('dot')).toBeInTheDocument();
 });
+
+test('renders top-level yaml frontmatter as a metadata table', () => {
+  render(
+    <MarkdownPreview
+      source={`---
+title: Hello World
+date: 2013/7/13 20:46:25
+---
+
+# Heading`}
+    />
+  );
+
+  expect(screen.getByTestId('frontmatter-table')).toBeInTheDocument();
+  expect(screen.getByRole('rowheader', { name: 'title' })).toBeInTheDocument();
+  expect(screen.getByRole('cell', { name: 'Hello World' })).toBeInTheDocument();
+  expect(screen.getByRole('rowheader', { name: 'date' })).toBeInTheDocument();
+  expect(screen.getByRole('cell', { name: '2013/7/13 20:46:25' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Heading' })).toBeInTheDocument();
+});
+
+test('falls back to normal markdown when frontmatter is invalid', () => {
+  render(
+    <MarkdownPreview
+      source={`---
+title Hello World
+---
+
+Body`}
+    />
+  );
+
+  expect(screen.queryByTestId('frontmatter-table')).not.toBeInTheDocument();
+  expect(screen.getByText('title Hello World')).toBeInTheDocument();
+  expect(screen.getByText('Body')).toBeInTheDocument();
+});

@@ -76,6 +76,39 @@ body {
   box-shadow: 0 16px 40px rgba(103, 85, 31, 0.08);
 }
 
+.frontmatter-card {
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(31, 41, 51, 0.12);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 250, 236, 0.96), rgba(255, 255, 255, 0.96));
+}
+
+.frontmatter-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.frontmatter-table th,
+.frontmatter-table td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid rgba(31, 41, 51, 0.08);
+  text-align: left;
+}
+
+.frontmatter-table th {
+  width: 11rem;
+  color: #7c5e10;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.frontmatter-table tr:last-child th,
+.frontmatter-table tr:last-child td {
+  border-bottom: 0;
+}
+
 .diagram-block {
   margin: 1.5rem 0;
   border: 1px solid rgba(31, 41, 51, 0.12);

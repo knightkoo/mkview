@@ -3,12 +3,15 @@ import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import DiagramBlock from './DiagramBlock';
 import { extractCodeText, isDiagramLanguage, normalizeLanguage } from '../lib/diagramBlock';
+import { extractFrontmatter } from '../lib/frontmatter';
 
 type MarkdownPreviewProps = {
   source: string;
 };
 
 export default function MarkdownPreview({ source }: MarkdownPreviewProps) {
+  const { content, metadata } = extractFrontmatter(source);
+
   const components: Components = {
     code({ className, children, ...props }) {
       const language = normalizeLanguage(className);
@@ -36,8 +39,22 @@ export default function MarkdownPreview({ source }: MarkdownPreviewProps) {
       className="panel preview-panel"
     >
       <div className="markdown-preview">
+        {metadata ? (
+          <section className="frontmatter-card" aria-label="Document Metadata">
+            <table className="frontmatter-table" data-testid="frontmatter-table">
+              <tbody>
+                {metadata.map(([key, value]) => (
+                  <tr key={key}>
+                    <th scope="row">{key}</th>
+                    <td>{value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        ) : null}
         <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-          {source}
+          {content}
         </ReactMarkdown>
       </div>
     </section>
