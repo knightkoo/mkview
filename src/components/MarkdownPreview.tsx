@@ -28,7 +28,28 @@ export default function MarkdownPreview({ source }: MarkdownPreviewProps) {
       );
     },
     pre({ children }) {
-      return <>{children}</>;
+      const child = Array.isArray(children) ? children[0] : children;
+      const className =
+        typeof child === 'object' &&
+        child !== null &&
+        'props' in child &&
+        typeof child.props === 'object' &&
+        child.props !== null &&
+        'className' in child.props &&
+        typeof child.props.className === 'string'
+          ? child.props.className
+          : undefined;
+
+      const language = normalizeLanguage(className);
+      if (language && isDiagramLanguage(language)) {
+        return <>{children}</>;
+      }
+
+      return (
+        <pre className="code-block" data-testid="code-block">
+          {children}
+        </pre>
+      );
     }
   };
 

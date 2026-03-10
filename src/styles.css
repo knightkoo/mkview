@@ -115,6 +115,21 @@ body {
   border-bottom: 0;
 }
 
+.code-block {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  overflow: auto;
+  border: 1px solid rgba(31, 41, 51, 0.12);
+  border-radius: 1rem;
+  background: #f3efe4;
+}
+
+.code-block code {
+  font-family: "SFMono-Regular", "Menlo", "Consolas", monospace;
+  font-size: 0.95rem;
+  white-space: pre;
+}
+
 .diagram-block {
   margin: 1.5rem 0;
   border: 1px solid rgba(31, 41, 51, 0.12);

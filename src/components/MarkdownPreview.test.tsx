@@ -77,3 +77,24 @@ Body`}
   expect(screen.getByText('title Hello World')).toBeInTheDocument();
   expect(screen.getByText('Body')).toBeInTheDocument();
 });
+
+test('renders markdown fenced blocks as source code blocks', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`markdown
+# [Feature Name] Implementation Plan
+
+> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+
+**Goal:** [One sentence describing what this builds]
+
+---
+\`\`\``}
+    />
+  );
+
+  const codeBlock = screen.getByTestId('code-block');
+  expect(codeBlock.tagName).toBe('PRE');
+  expect(codeBlock).toHaveTextContent('# [Feature Name] Implementation Plan');
+  expect(codeBlock).toHaveTextContent('**Goal:** [One sentence describing what this builds]');
+});
