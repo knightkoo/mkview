@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 type MarkdownInputPanelProps = {
   source: string;
   onChange: (value: string) => void;
@@ -7,6 +9,8 @@ export default function MarkdownInputPanel({
   source,
   onChange
 }: MarkdownInputPanelProps) {
+  const [isDragActive, setIsDragActive] = useState(false);
+
   async function handleUpload(files: FileList | null) {
     const file = files?.[0];
     if (!file) {
@@ -24,7 +28,29 @@ export default function MarkdownInputPanel({
   }
 
   return (
-    <section data-testid="input-panel" className="panel input-panel">
+    <section
+      data-testid="input-panel"
+      className={`panel input-panel${isDragActive ? ' input-panel-dragging' : ''}`}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setIsDragActive(true);
+      }}
+      onDragEnter={(event) => {
+        event.preventDefault();
+        setIsDragActive(true);
+      }}
+      onDragLeave={(event) => {
+        event.preventDefault();
+        if (event.currentTarget === event.target) {
+          setIsDragActive(false);
+        }
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setIsDragActive(false);
+        void handleUpload(event.dataTransfer.files);
+      }}
+    >
       <div className="panel-header">
         <h1>Markdown Viewer</h1>
         <p>Paste Markdown and preview it live.</p>
