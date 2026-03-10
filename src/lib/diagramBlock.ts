@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-const DIAGRAM_LANGUAGES = new Set(['mermaid', 'dlgraph']);
+const DIAGRAM_LANGUAGES = new Set(['mermaid', 'dlgraph', 'dot']);
 
 export function normalizeLanguage(className?: string) {
   if (!className) {
@@ -13,7 +13,7 @@ export function normalizeLanguage(className?: string) {
 
 export function isDiagramLanguage(
   language: string
-): language is 'mermaid' | 'dlgraph' {
+): language is 'mermaid' | 'dlgraph' | 'dot' {
   return DIAGRAM_LANGUAGES.has(language);
 }
 

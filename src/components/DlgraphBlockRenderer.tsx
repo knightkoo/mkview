@@ -12,13 +12,28 @@ export default function DlgraphBlockRenderer({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      setSvg(renderDlgraphDiagram(source));
-      setError(null);
-    } catch (reason) {
-      setSvg(null);
-      setError(reason instanceof Error ? reason.message : String(reason));
-    }
+    let cancelled = false;
+
+    setSvg(null);
+    setError(null);
+
+    renderDlgraphDiagram(source).then(
+      (markup) => {
+        if (!cancelled) {
+          setSvg(markup);
+        }
+      },
+      (reason: unknown) => {
+        if (!cancelled) {
+          setSvg(null);
+          setError(reason instanceof Error ? reason.message : String(reason));
+        }
+      }
+    );
+
+    return () => {
+      cancelled = true;
+    };
   }, [source]);
 
   if (error) {

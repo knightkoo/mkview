@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "dependencies": {
+    "@viz-js/viz": "^3.9.0",
     "mermaid": "^11.12.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",

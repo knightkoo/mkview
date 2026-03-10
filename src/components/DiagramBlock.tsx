@@ -1,5 +1,5 @@
 type DiagramBlockProps = {
-  language: 'mermaid' | 'dlgraph';
+  language: 'mermaid' | 'dlgraph' | 'dot';
   source: string;
 };
 

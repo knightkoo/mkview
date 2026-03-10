@@ -30,3 +30,14 @@ test('routes mermaid and dlgraph fenced blocks into diagram containers', () => {
   expect(screen.getByText('mermaid')).toBeInTheDocument();
   expect(screen.getByText('dlgraph')).toBeInTheDocument();
 });
+
+test('routes dot fenced blocks into the diagram renderer path', () => {
+  render(
+    <MarkdownPreview
+      source={'```dot\ndigraph flow {\n  A -> B;\n}\n```'}
+    />
+  );
+
+  expect(screen.getByTestId('diagram-block')).toBeInTheDocument();
+  expect(screen.getByText('dot')).toBeInTheDocument();
+});
