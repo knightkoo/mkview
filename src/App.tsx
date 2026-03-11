@@ -72,7 +72,7 @@ export default function App() {
           startResize(event.clientX);
         }}
       />
-      <MarkdownPreview source={source} />
+      <MarkdownPreview source={source} onSourceChange={setSource} />
     </main>
   );
 }

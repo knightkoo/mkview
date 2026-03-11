@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -5,12 +6,18 @@ import CodeBlock from './CodeBlock';
 import DiagramBlock from './DiagramBlock';
 import { extractCodeText, isDiagramLanguage, normalizeLanguage } from '../lib/diagramBlock';
 import { extractFrontmatter } from '../lib/frontmatter';
+import { readDroppedMarkdownFile } from '../lib/readDroppedMarkdownFile';
 
 type MarkdownPreviewProps = {
   source: string;
+  onSourceChange?: (value: string) => void;
 };
 
-export default function MarkdownPreview({ source }: MarkdownPreviewProps) {
+export default function MarkdownPreview({
+  source,
+  onSourceChange
+}: MarkdownPreviewProps) {
+  const [isDragActive, setIsDragActive] = useState(false);
   const { content, metadata } = extractFrontmatter(source);
 
   const components: Components = {
@@ -64,7 +71,34 @@ export default function MarkdownPreview({ source }: MarkdownPreviewProps) {
     <section
       aria-label="Markdown Preview"
       data-testid="preview-panel"
-      className="panel preview-panel"
+      className={`panel preview-panel${isDragActive ? ' preview-panel-dragging' : ''}`}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setIsDragActive(true);
+      }}
+      onDragEnter={(event) => {
+        event.preventDefault();
+        setIsDragActive(true);
+      }}
+      onDragLeave={(event) => {
+        event.preventDefault();
+        if (event.currentTarget === event.target) {
+          setIsDragActive(false);
+        }
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setIsDragActive(false);
+        if (!onSourceChange) {
+          return;
+        }
+
+        void readDroppedMarkdownFile(event.dataTransfer.files).then((text) => {
+          if (text !== null) {
+            onSourceChange(text);
+          }
+        });
+      }}
     >
       <div className="markdown-preview">
         {metadata ? (

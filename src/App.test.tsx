@@ -58,3 +58,19 @@ test('uses the full preview panel width for markdown content', () => {
   expect(preview).toBeTruthy();
   expect(preview?.getAttribute('class')).toContain('markdown-preview');
 });
+
+test('loads markdown text when a file is dropped on the preview panel', async () => {
+  render(<App />);
+
+  const file = new File(['# Preview Drop'], 'preview.md', { type: 'text/markdown' });
+
+  fireEvent.dragOver(screen.getByTestId('preview-panel'), {
+    dataTransfer: { files: [file] }
+  });
+
+  fireEvent.drop(screen.getByTestId('preview-panel'), {
+    dataTransfer: { files: [file] }
+  });
+
+  expect(await screen.findByDisplayValue('# Preview Drop')).toBeInTheDocument();
+});

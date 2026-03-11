@@ -23,12 +23,13 @@ body.resizing-panels {
 }
 
 #root {
-  min-height: 100vh;
+  height: 100vh;
 }
 
 .app-shell {
   display: grid;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   background:
     radial-gradient(circle at top left, rgba(184, 143, 58, 0.24), transparent 30%),
     linear-gradient(135deg, #f7f4ea 0%, #efe7d2 100%);
@@ -37,9 +38,13 @@ body.resizing-panels {
 .panel {
   padding: 1.5rem;
   box-sizing: border-box;
+  min-height: 0;
 }
 
 .input-panel {
+  display: flex;
+  overflow: auto;
+  min-height: 0;
   border-right: 1px solid rgba(31, 41, 51, 0.14);
   background: rgba(255, 252, 245, 0.72);
   backdrop-filter: blur(10px);
@@ -54,7 +59,13 @@ body.resizing-panels {
 .preview-panel {
   overflow: auto;
   min-width: 0;
+  min-height: 0;
   overflow-x: hidden;
+}
+
+.preview-panel-dragging {
+  background: rgba(255, 246, 215, 0.4);
+  box-shadow: inset 0 0 0 2px rgba(184, 143, 58, 0.45);
 }
 
 .resize-handle {
@@ -77,34 +88,13 @@ body.resizing-panels {
   background: rgba(184, 143, 58, 0.75);
 }
 
-.panel-header h1 {
-  margin: 0;
-  font-size: 2rem;
-  font-family:
-    "SF Pro Display",
-    "SF Pro Text",
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-
-.panel-header p {
-  margin: 0.5rem 0 1.5rem;
-  color: #52606d;
-}
-
 .markdown-input {
+  flex: 1 1 auto;
   width: 100%;
-  min-height: calc(100vh - 12rem);
-  margin-top: 0.75rem;
-  border: 1px solid rgba(31, 41, 51, 0.14);
-  border-radius: 1rem;
-  padding: 1rem;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
   box-sizing: border-box;
   font:
     500 1rem/1.65 "SF Pro Text",
@@ -116,14 +106,10 @@ body.resizing-panels {
     Arial,
     sans-serif;
   letter-spacing: -0.01em;
-  resize: vertical;
-  background: #fffdfa;
-}
-
-.upload-label {
-  display: inline-block;
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  outline: none;
 }
 
 .markdown-preview {
@@ -189,8 +175,6 @@ body.resizing-panels {
 .markdown-preview blockquote,
 .markdown-preview table,
 .frontmatter-table,
-.upload-label,
-.panel-header p,
 label {
   font-family:
     "SF Pro Text",
@@ -205,8 +189,6 @@ label {
 
 .markdown-preview p,
 .markdown-preview li,
-.panel-header p,
-.upload-label,
 label {
   color: #2d3742;
   font-weight: 500;

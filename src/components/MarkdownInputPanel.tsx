@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { readDroppedMarkdownFile } from '../lib/readDroppedMarkdownFile';
 
 type MarkdownInputPanelProps = {
   source: string;
@@ -10,22 +11,21 @@ export default function MarkdownInputPanel({
   onChange
 }: MarkdownInputPanelProps) {
   const [isDragActive, setIsDragActive] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  async function handleUpload(files: FileList | null) {
-    const file = files?.[0];
-    if (!file) {
+  function syncTextareaHeight() {
+    const textarea = textareaRef.current;
+    if (!textarea) {
       return;
     }
 
-    const text = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result ?? ''));
-      reader.onerror = () => reject(reader.error ?? new Error('Failed to read file'));
-      reader.readAsText(file);
-    });
-
-    onChange(text);
+    textarea.style.height = '0px';
+    textarea.style.height = `${textarea.scrollHeight}px`;
   }
+
+  useLayoutEffect(() => {
+    syncTextareaHeight();
+  }, [source]);
 
   return (
     <section
@@ -48,32 +48,24 @@ export default function MarkdownInputPanel({
       onDrop={(event) => {
         event.preventDefault();
         setIsDragActive(false);
-        void handleUpload(event.dataTransfer.files);
+        void readDroppedMarkdownFile(event.dataTransfer.files).then((text) => {
+          if (text !== null) {
+            onChange(text);
+          }
+        });
       }}
     >
-      <div className="panel-header">
-        <h1>Markdown Viewer</h1>
-        <p>Paste Markdown and preview it live.</p>
-      </div>
-      <label htmlFor="markdown-input">Markdown Input</label>
       <textarea
+        ref={textareaRef}
         id="markdown-input"
         aria-label="Markdown Input"
+        placeholder="Paste Markdown here"
         value={source}
-        onChange={(event) => onChange(event.target.value)}
-        className="markdown-input"
-      />
-      <label htmlFor="markdown-upload" className="upload-label">
-        Upload Markdown
-      </label>
-      <input
-        id="markdown-upload"
-        aria-label="Upload Markdown"
-        type="file"
-        accept=".md,.markdown,text/markdown,text/plain"
         onChange={(event) => {
-          void handleUpload(event.target.files);
+          onChange(event.target.value);
+          syncTextareaHeight();
         }}
+        className="markdown-input"
       />
     </section>
   );

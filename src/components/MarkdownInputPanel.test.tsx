@@ -1,22 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import MarkdownInputPanel from './MarkdownInputPanel';
 
-test('loads markdown text from an uploaded file', async () => {
-  const onChange = vi.fn();
-
-  render(<MarkdownInputPanel source="" onChange={onChange} />);
-
-  const file = new File(['# Uploaded'], 'sample.md', { type: 'text/markdown' });
-
-  fireEvent.change(screen.getByLabelText(/upload markdown/i), {
-    target: { files: [file] }
-  });
-
-  await waitFor(() => {
-    expect(onChange).toHaveBeenCalledWith('# Uploaded');
-  });
-});
-
 test('loads markdown text when a file is dropped on the input panel', async () => {
   const onChange = vi.fn();
 
@@ -35,4 +19,13 @@ test('loads markdown text when a file is dropped on the input panel', async () =
   await waitFor(() => {
     expect(onChange).toHaveBeenCalledWith('# Dropped');
   });
+});
+
+test('uses the full input panel as the markdown textarea surface', () => {
+  render(<MarkdownInputPanel source="# Title" onChange={vi.fn()} />);
+
+  expect(screen.getByLabelText(/markdown input/i)).toBeInTheDocument();
+  expect(screen.queryByText(/markdown viewer/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/paste markdown and preview it live/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/upload markdown/i)).not.toBeInTheDocument();
 });
