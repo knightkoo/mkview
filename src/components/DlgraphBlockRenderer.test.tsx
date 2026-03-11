@@ -11,7 +11,7 @@ test('shows a fallback message when dlgraph rendering fails', async () => {
     new Error('bad dlgraph source')
   );
 
-  render(<DlgraphBlockRenderer source={'bad dlgraph source'} />);
+  render(<DlgraphBlockRenderer source={'bad dlgraph source'} title="dlgraph" />);
 
   expect(await screen.findByText(/unable to render dlgraph/i)).toBeInTheDocument();
   expect(screen.getByText(/bad dlgraph source/i)).toBeInTheDocument();
@@ -22,7 +22,7 @@ test('renders svg output for a valid dlgraph source', async () => {
     '<svg><g class="node"></g></svg>'
   );
 
-  render(<DlgraphBlockRenderer source={'node A\nnode B\nA -> B'} />);
+  render(<DlgraphBlockRenderer source={'node A\nnode B\nA -> B'} title="dlgraph" />);
 
   expect(await screen.findByTestId('dlgraph-output')).toContainHTML('svg');
 });
@@ -39,6 +39,7 @@ test('renders graphviz digraph syntax for dlgraph content', async () => {
   "About to EnterPlanMode?" [shape=doublecircle];
   "User message received" -> "About to EnterPlanMode?";
 }`}
+      title="dlgraph"
     />
   );
 
@@ -51,12 +52,12 @@ test('renders zoom controls and a scrollable viewport for graph output', async (
     '<svg width="1200" height="900"><g class="node"></g></svg>'
   );
 
-  render(<DlgraphBlockRenderer source={'digraph G { A -> B; }'} />);
+  render(<DlgraphBlockRenderer source={'digraph G { A -> B; }'} title="dot" />);
 
-  expect(await screen.findByLabelText(/zoom in graph/i)).toBeInTheDocument();
+  expect(await screen.findByTestId('dlgraph-viewport')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /zoom in graph/i })).toBeInTheDocument();
   expect(screen.getByLabelText(/zoom out graph/i)).toBeInTheDocument();
   expect(screen.getByLabelText(/reset graph zoom/i)).toBeInTheDocument();
-  expect(screen.getByTestId('dlgraph-viewport')).toBeInTheDocument();
   expect(screen.getByTestId('dlgraph-viewport')).toHaveStyle({
     maxHeight: '932px'
   });
@@ -67,7 +68,7 @@ test('zooms the graph viewport with mouse wheel input', async () => {
     '<svg width="1200" height="900"><g class="node"></g></svg>'
   );
 
-  render(<DlgraphBlockRenderer source={'digraph G { A -> B; }'} />);
+  render(<DlgraphBlockRenderer source={'digraph G { A -> B; }'} title="dot" />);
 
   const viewport = await screen.findByTestId('dlgraph-viewport');
   const canvas = screen.getByTestId('dlgraph-canvas');
@@ -84,7 +85,7 @@ test('shrinks the scrollable graph canvas when zooming out', async () => {
     '<svg width="1200" height="900"><g class="node"></g></svg>'
   );
 
-  render(<DlgraphBlockRenderer source={'digraph G { A -> B; }'} />);
+  render(<DlgraphBlockRenderer source={'digraph G { A -> B; }'} title="dot" />);
 
   const viewport = await screen.findByTestId('dlgraph-viewport');
   const canvas = screen.getByTestId('dlgraph-canvas');
@@ -103,7 +104,7 @@ test('accounts for graphviz pt units when sizing the viewport', async () => {
     '<svg width="100pt" height="150pt" viewBox="0.00 0.00 100.00 150.00"><g class="node"></g></svg>'
   );
 
-  render(<DlgraphBlockRenderer source={'digraph G { A -> B; }'} />);
+  render(<DlgraphBlockRenderer source={'digraph G { A -> B; }'} title="dot" />);
 
   const viewport = await screen.findByTestId('dlgraph-viewport');
   expect(viewport).toHaveStyle({ maxHeight: '232px' });

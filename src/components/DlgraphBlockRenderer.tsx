@@ -3,6 +3,7 @@ import { renderDlgraphDiagram } from '../lib/dlgraphRuntime';
 
 type DlgraphBlockRendererProps = {
   source: string;
+  title: 'dlgraph' | 'dot';
 };
 
 type SvgDimensions = {
@@ -53,7 +54,8 @@ function extractSvgDimensions(svg: string): SvgDimensions {
 }
 
 export default function DlgraphBlockRenderer({
-  source
+  source,
+  title
 }: DlgraphBlockRendererProps) {
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -100,21 +102,9 @@ export default function DlgraphBlockRenderer({
     };
   }, [source]);
 
-  if (error) {
-    return (
-      <div className="diagram-fallback">
-        <p className="diagram-error">Unable to render dlgraph diagram.</p>
-        <pre className="diagram-source">{source}</pre>
-      </div>
-    );
-  }
-
-  if (!svg) {
-    return <div className="diagram-loading">Rendering dlgraph diagram...</div>;
-  }
-
-  return (
-    <div className="diagram-output diagram-output--interactive">
+  const header = (
+    <div className="diagram-header">
+      <div className="diagram-caption">{title}</div>
       <div className="diagram-toolbar">
         <button
           type="button"
@@ -141,6 +131,33 @@ export default function DlgraphBlockRenderer({
           +
         </button>
       </div>
+    </div>
+  );
+
+  if (error) {
+    return (
+      <>
+        {header}
+        <div className="diagram-fallback">
+          <p className="diagram-error">Unable to render dlgraph diagram.</p>
+          <pre className="diagram-source">{source}</pre>
+        </div>
+      </>
+    );
+  }
+
+  if (!svg) {
+    return (
+      <>
+        {header}
+        <div className="diagram-loading">Rendering dlgraph diagram...</div>
+      </>
+    );
+  }
+
+  return (
+    <div className="diagram-output diagram-output--interactive">
+      {header}
       <div
         className="diagram-viewport"
         data-testid="dlgraph-viewport"

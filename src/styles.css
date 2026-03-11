@@ -176,6 +176,22 @@ body.resizing-panels {
   background: rgba(184, 143, 58, 0.12);
 }
 
+.diagram-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  background: rgba(184, 143, 58, 0.12);
+}
+
+.diagram-header .diagram-caption {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+}
+
 .diagram-source {
   margin: 0;
   padding: 1rem;
@@ -192,11 +208,11 @@ body.resizing-panels {
 
 .diagram-toolbar {
   display: flex;
-  justify-content: flex-end;
+  flex: 0 0 auto;
   gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid rgba(31, 41, 51, 0.08);
-  background: rgba(247, 244, 234, 0.9);
+  padding: 0;
+  border-bottom: 0;
+  background: transparent;
 }
 
 .diagram-toolbar-button {
