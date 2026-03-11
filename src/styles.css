@@ -322,6 +322,10 @@ label {
   color: #243041;
 }
 
+.code-block-content > span {
+  line-height: 1.45;
+}
+
 .code-token-comment {
   color: #6f7f92;
 }
