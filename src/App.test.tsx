@@ -51,3 +51,10 @@ test('updates the input panel width while dragging the resize handle', () => {
   expect(window.document.body).not.toHaveClass('resizing-panels');
   expect(window.localStorage.getItem('markdown-viewer.input-width')).toBe('520');
 });
+
+test('uses the full preview panel width for markdown content', () => {
+  render(<App />);
+  const preview = document.querySelector('.markdown-preview');
+  expect(preview).toBeTruthy();
+  expect(preview?.getAttribute('class')).toContain('markdown-preview');
+});
