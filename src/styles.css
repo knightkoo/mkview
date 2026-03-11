@@ -1,7 +1,15 @@
 :root {
   color: #1f2933;
   background: #f7f4ea;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family:
+    "SF Pro Text",
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
   line-height: 1.5;
 }
 
@@ -72,6 +80,17 @@ body.resizing-panels {
 .panel-header h1 {
   margin: 0;
   font-size: 2rem;
+  font-family:
+    "SF Pro Display",
+    "SF Pro Text",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.04em;
 }
 
 .panel-header p {
@@ -87,7 +106,16 @@ body.resizing-panels {
   border-radius: 1rem;
   padding: 1rem;
   box-sizing: border-box;
-  font: inherit;
+  font:
+    500 1rem/1.65 "SF Pro Text",
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.01em;
   resize: vertical;
   background: #fffdfa;
 }
@@ -108,6 +136,80 @@ body.resizing-panels {
   border-radius: 1.25rem;
   padding: 2rem;
   box-shadow: 0 16px 40px rgba(103, 85, 31, 0.08);
+  font-family:
+    "SF Pro Text",
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-size: 1.3rem;
+  line-height: 1.7;
+  letter-spacing: -0.01em;
+}
+
+.markdown-preview h1,
+.markdown-preview h2,
+.markdown-preview h3,
+.markdown-preview h4,
+.markdown-preview h5,
+.markdown-preview h6 {
+  font-family:
+    "SF Pro Display",
+    "SF Pro Text",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  color: #1f2933;
+}
+
+.markdown-preview h1 {
+  margin-top: 0;
+  font-size: clamp(2rem, 3.5vw, 3.1rem);
+}
+
+.markdown-preview h2 {
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+}
+
+.markdown-preview h3 {
+  font-size: clamp(1.4rem, 2.3vw, 1.9rem);
+}
+
+.markdown-preview p,
+.markdown-preview li,
+.markdown-preview blockquote,
+.markdown-preview table,
+.frontmatter-table,
+.upload-label,
+.panel-header p,
+label {
+  font-family:
+    "SF Pro Text",
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+
+.markdown-preview p,
+.markdown-preview li,
+.panel-header p,
+.upload-label,
+label {
+  color: #2d3742;
+  font-weight: 500;
 }
 
 .frontmatter-card {
