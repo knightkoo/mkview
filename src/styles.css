@@ -9,6 +9,11 @@ body {
   margin: 0;
 }
 
+body.resizing-panels {
+  cursor: col-resize;
+  user-select: none;
+}
+
 #root {
   min-height: 100vh;
 }
@@ -16,7 +21,6 @@ body {
 .app-shell {
   display: grid;
   min-height: 100vh;
-  grid-template-columns: minmax(18rem, 24rem) 1fr;
   background:
     radial-gradient(circle at top left, rgba(184, 143, 58, 0.24), transparent 30%),
     linear-gradient(135deg, #f7f4ea 0%, #efe7d2 100%);
@@ -41,6 +45,27 @@ body {
 
 .preview-panel {
   overflow: auto;
+  min-width: 0;
+}
+
+.resize-handle {
+  position: relative;
+  cursor: col-resize;
+}
+
+.resize-handle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(31, 41, 51, 0.12);
+}
+
+.resize-handle:hover::before {
+  background: rgba(184, 143, 58, 0.75);
 }
 
 .panel-header h1 {
@@ -177,6 +202,10 @@ body {
 @media (max-width: 768px) {
   .app-shell {
     grid-template-columns: 1fr;
+  }
+
+  .resize-handle {
+    display: none;
   }
 
   .input-panel {

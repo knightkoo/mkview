@@ -1,5 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import App from './App';
+
+beforeEach(() => {
+  window.localStorage.clear();
+});
 
 test('renders markdown input and preview regions', () => {
   render(<App />);
@@ -18,4 +22,32 @@ test('uses semantic panels for responsive layout', () => {
   render(<App />);
   expect(screen.getByTestId('input-panel').tagName).toBe('SECTION');
   expect(screen.getByTestId('preview-panel').tagName).toBe('SECTION');
+});
+
+test('renders a resize handle between input and preview panels', () => {
+  render(<App />);
+  expect(screen.getByTestId('resize-handle')).toBeInTheDocument();
+});
+
+test('restores the saved input panel width from local storage', () => {
+  window.localStorage.setItem('markdown-viewer.input-width', '560');
+
+  render(<App />);
+
+  expect(screen.getByRole('main')).toHaveStyle({
+    gridTemplateColumns: '560px 12px minmax(0, 1fr)'
+  });
+});
+
+test('updates the input panel width while dragging the resize handle', () => {
+  render(<App />);
+
+  const handle = screen.getByTestId('resize-handle');
+
+  fireEvent.mouseDown(handle, { clientX: 420 });
+  fireEvent.mouseMove(window, { clientX: 520 });
+  fireEvent.mouseUp(window);
+
+  expect(window.document.body).not.toHaveClass('resizing-panels');
+  expect(window.localStorage.getItem('markdown-viewer.input-width')).toBe('520');
 });
