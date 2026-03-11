@@ -44,6 +44,10 @@ function normalizeCodeLanguage(language?: string) {
     return 'markdown';
   }
 
+  if (normalized === 'ps1' || normalized === 'pwsh') {
+    return 'powershell';
+  }
+
   return normalized;
 }
 
@@ -174,6 +178,48 @@ function tokenizeYaml(source: string) {
   ]);
 }
 
+function tokenizeCmd(source: string) {
+  return tokenizeWithPatterns(source, [
+    { className: 'code-token-comment', regex: /(?:^|(?<=\n))[ \t]*REM[^\n]*/gimy },
+    { className: 'code-token-comment', regex: /::[^\n]*/gy },
+    { className: 'code-token-string', regex: /"(?:\\.|[^"\\])*"/gy },
+    {
+      className: 'code-token-command',
+      regex: /(?:^|(?<=\n)|(?<=&&)|(?<=\|\|)|(?<=&))[ \t]*[A-Za-z_./][A-Za-z0-9_./-]*/gy
+    },
+    { className: 'code-token-option', regex: /(?:^|(?<=\s))\/[A-Za-z0-9?_-]+/gy },
+    {
+      className: 'code-token-keyword',
+      regex: /\b(?:if|else|for|in|do|goto|call|set|setlocal|endlocal|exist|not|defined|errorlevel)\b/giy
+    },
+    { className: 'code-token-variable', regex: /%[^%\n]+%|![^!\n]+!/gy },
+    { className: 'code-token-number', regex: /\b\d+\b/gy },
+    { className: 'code-token-operator', regex: /\|\||&&|[|&<>!=]/gy },
+    { className: 'code-token-punctuation', regex: /[()[\]{},.;]/gy }
+  ]);
+}
+
+function tokenizePowershell(source: string) {
+  return tokenizeWithPatterns(source, [
+    { className: 'code-token-comment', regex: /#[^\n]*/gy },
+    { className: 'code-token-string', regex: /"(?:\\.|[^"\\])*"/gy },
+    { className: 'code-token-string', regex: /'(?:\\.|[^'\\])*'/gy },
+    {
+      className: 'code-token-command',
+      regex: /(?:^|(?<=\n)|(?<=\|)|(?<=;))[ \t]*[A-Za-z_][A-Za-z0-9_.-]*(?:-[A-Za-z_][A-Za-z0-9_.-]*)?/gy
+    },
+    { className: 'code-token-option', regex: /(?:^|(?<=\s))-[A-Za-z][A-Za-z0-9-]*/gy },
+    {
+      className: 'code-token-keyword',
+      regex: /\b(?:if|else|elseif|foreach|for|while|do|switch|function|param|return|trap|try|catch|finally|begin|process|end|in)\b/giy
+    },
+    { className: 'code-token-variable', regex: /\$[A-Za-z_?][A-Za-z0-9_:?]*/gy },
+    { className: 'code-token-number', regex: /\b\d+(?:\.\d+)?\b/gy },
+    { className: 'code-token-operator', regex: /-eq|-ne|-gt|-lt|-ge|-le|-like|-match|-notmatch|-and|-or|-not|\|\||&&|[|=<>]/gy },
+    { className: 'code-token-punctuation', regex: /[()[\]{},.;]/gy }
+  ]);
+}
+
 function tokenizeHtml(source: string) {
   return tokenizeWithPatterns(source, [
     { className: 'code-token-comment', regex: /<!--[\s\S]*?-->/gy },
@@ -278,6 +324,10 @@ function tokenize(source: string, language?: string) {
       return tokenizeBash(source);
     case 'json':
       return tokenizeJson(source);
+    case 'cmd':
+      return tokenizeCmd(source);
+    case 'powershell':
+      return tokenizePowershell(source);
     case 'yaml':
       return tokenizeYaml(source);
     case 'html':

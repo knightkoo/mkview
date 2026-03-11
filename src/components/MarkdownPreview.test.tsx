@@ -177,3 +177,58 @@ rm -rf dist/tmp
   expect(options).toContain('-p');
   expect(options).toContain('-rf');
 });
+
+test('highlights cmd commands, switches, and variables', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`cmd
+mkdir /p build\\tmp
+echo %USERPROFILE%
+\`\`\``}
+    />
+  );
+
+  expect(screen.getByTestId('code-block-language')).toHaveTextContent('cmd');
+  const commands = Array.from(document.querySelectorAll('.code-token-command')).map((node) =>
+    node.textContent?.trim()
+  );
+  const options = Array.from(document.querySelectorAll('.code-token-option')).map((node) =>
+    node.textContent?.trim()
+  );
+  const variables = Array.from(document.querySelectorAll('.code-token-variable')).map((node) =>
+    node.textContent?.trim()
+  );
+
+  expect(commands).toContain('mkdir');
+  expect(commands).toContain('echo');
+  expect(options).toContain('/p');
+  expect(variables).toContain('%USERPROFILE%');
+});
+
+test('highlights powershell commands, parameters, and variables', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`pwsh
+New-Item -ItemType Directory -Path $HOME/tmp
+Get-ChildItem -Force
+\`\`\``}
+    />
+  );
+
+  expect(screen.getByTestId('code-block-language')).toHaveTextContent('powershell');
+  const commands = Array.from(document.querySelectorAll('.code-token-command')).map((node) =>
+    node.textContent?.trim()
+  );
+  const options = Array.from(document.querySelectorAll('.code-token-option')).map((node) =>
+    node.textContent?.trim()
+  );
+  const variables = Array.from(document.querySelectorAll('.code-token-variable')).map((node) =>
+    node.textContent?.trim()
+  );
+
+  expect(commands).toContain('New-Item');
+  expect(commands).toContain('Get-ChildItem');
+  expect(options).toContain('-ItemType');
+  expect(options).toContain('-Force');
+  expect(variables).toContain('$HOME');
+});
