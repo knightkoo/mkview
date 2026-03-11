@@ -212,6 +212,36 @@ label {
   font-weight: 500;
 }
 
+.markdown-preview table {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  border: 1px solid rgba(31, 41, 51, 0.14);
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background: rgba(255, 253, 248, 0.92);
+}
+
+.markdown-preview th,
+.markdown-preview td {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgba(31, 41, 51, 0.12);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.35;
+}
+
+.markdown-preview th {
+  background: rgba(31, 41, 51, 0.05);
+  color: #364152;
+  font-weight: 700;
+  font-size: 0.98em;
+}
+
+.markdown-preview td {
+  font-size: 0.95em;
+}
+
 .frontmatter-card {
   margin-bottom: 1.5rem;
   border: 1px solid rgba(31, 41, 51, 0.12);
