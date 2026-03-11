@@ -1,0 +1,320 @@
+import type { ReactNode } from 'react';
+
+type CodeBlockProps = {
+  language?: string;
+  source: string;
+};
+
+type Token = {
+  className?: string;
+  value: string;
+};
+
+function normalizeCodeLanguage(language?: string) {
+  if (!language) {
+    return undefined;
+  }
+
+  const normalized = language.toLowerCase();
+  if (normalized === 'js' || normalized === 'jsx') {
+    return 'javascript';
+  }
+
+  if (normalized === 'ts' || normalized === 'tsx') {
+    return 'typescript';
+  }
+
+  if (normalized === 'yml') {
+    return 'yaml';
+  }
+
+  if (normalized === 'sh') {
+    return 'bash';
+  }
+
+  if (normalized === 'shell' || normalized === 'zsh') {
+    return 'bash';
+  }
+
+  if (normalized === 'py') {
+    return 'python';
+  }
+
+  if (normalized === 'md') {
+    return 'markdown';
+  }
+
+  return normalized;
+}
+
+function pushPlain(tokens: Token[], value: string) {
+  if (!value) {
+    return;
+  }
+
+  const previousToken = tokens[tokens.length - 1];
+  if (previousToken && !previousToken.className) {
+    previousToken.value += value;
+  } else {
+    tokens.push({ value });
+  }
+}
+
+function tokenizeWithPatterns(
+  source: string,
+  patterns: Array<{ className: string; regex: RegExp }>
+) {
+  const tokens: Token[] = [];
+  let cursor = 0;
+
+  while (cursor < source.length) {
+    let matched = false;
+
+    for (const pattern of patterns) {
+      pattern.regex.lastIndex = cursor;
+      const match = pattern.regex.exec(source);
+
+      if (!match || match.index !== cursor) {
+        continue;
+      }
+
+      tokens.push({
+        className: pattern.className,
+        value: match[0]
+      });
+      cursor += match[0].length;
+      matched = true;
+      break;
+    }
+
+    if (!matched) {
+      pushPlain(tokens, source[cursor]);
+      cursor += 1;
+    }
+  }
+
+  return tokens;
+}
+
+function tokenizeJavascript(source: string) {
+  return tokenizeWithPatterns(source, [
+    { className: 'code-token-comment', regex: /\/\/[^\n]*/gy },
+    { className: 'code-token-comment', regex: /\/\*[\s\S]*?\*\//gy },
+    { className: 'code-token-string', regex: /"(?:\\.|[^"\\])*"/gy },
+    { className: 'code-token-string', regex: /'(?:\\.|[^'\\])*'/gy },
+    { className: 'code-token-string', regex: /`(?:\\.|[^`\\])*`/gy },
+    {
+      className: 'code-token-keyword',
+      regex: /\b(?:await|break|case|catch|class|const|continue|default|delete|else|export|extends|false|finally|for|from|function|if|import|in|let|new|null|return|static|super|switch|this|throw|true|try|typeof|undefined|var|while|with|yield)\b/gy
+    },
+    { className: 'code-token-number', regex: /\b\d+(?:\.\d+)?\b/gy },
+    { className: 'code-token-operator', regex: /=>|===|!==|==|!=|<=|>=|&&|\|\||[=+\-*/%<>!?:]/gy },
+    { className: 'code-token-punctuation', regex: /[()[\]{},.;]/gy }
+  ]);
+}
+
+function tokenizeJson(source: string) {
+  return tokenizeWithPatterns(source, [
+    { className: 'code-token-string', regex: /"(?:\\.|[^"\\])*"(?=\s*:)/gy },
+    { className: 'code-token-string', regex: /"(?:\\.|[^"\\])*"/gy },
+    { className: 'code-token-number', regex: /\b-?\d+(?:\.\d+)?\b/gy },
+    { className: 'code-token-keyword', regex: /\b(?:true|false|null)\b/gy },
+    { className: 'code-token-punctuation', regex: /[()[\]{},:]/gy }
+  ]);
+}
+
+function tokenizePython(source: string) {
+  return tokenizeWithPatterns(source, [
+    { className: 'code-token-comment', regex: /#[^\n]*/gy },
+    { className: 'code-token-string', regex: /"""[\s\S]*?"""/gy },
+    { className: 'code-token-string', regex: /'''[\s\S]*?'''/gy },
+    { className: 'code-token-string', regex: /"(?:\\.|[^"\\])*"/gy },
+    { className: 'code-token-string', regex: /'(?:\\.|[^'\\])*'/gy },
+    {
+      className: 'code-token-keyword',
+      regex: /\b(?:and|as|assert|async|await|break|class|continue|def|del|elif|else|except|False|finally|for|from|if|import|in|is|lambda|None|nonlocal|not|or|pass|raise|return|True|try|while|with|yield)\b/gy
+    },
+    { className: 'code-token-number', regex: /\b\d+(?:\.\d+)?\b/gy },
+    { className: 'code-token-operator', regex: /\*\*|\/\/|==|!=|<=|>=|:=|[=+\-*/%<>:]/gy },
+    { className: 'code-token-punctuation', regex: /[()[\]{},.;]/gy }
+  ]);
+}
+
+function tokenizeBash(source: string) {
+  return tokenizeWithPatterns(source, [
+    { className: 'code-token-comment', regex: /#[^\n]*/gy },
+    { className: 'code-token-string', regex: /"(?:\\.|[^"\\])*"/gy },
+    { className: 'code-token-string', regex: /'(?:\\.|[^'\\])*'/gy },
+    {
+      className: 'code-token-keyword',
+      regex: /\b(?:if|then|else|elif|fi|for|do|done|while|case|esac|function|in|select|until|time)\b/gy
+    },
+    { className: 'code-token-number', regex: /\b\d+\b/gy },
+    { className: 'code-token-operator', regex: /\$\{[^}]+\}|\$[A-Za-z_][A-Za-z0-9_]*|\|\||&&|<<-?|>>|[|&<>!=]/gy },
+    { className: 'code-token-punctuation', regex: /[()[\]{},.;]/gy }
+  ]);
+}
+
+function tokenizeYaml(source: string) {
+  return tokenizeWithPatterns(source, [
+    { className: 'code-token-comment', regex: /#[^\n]*/gy },
+    { className: 'code-token-string', regex: /"(?:\\.|[^"\\])*"/gy },
+    { className: 'code-token-string', regex: /'(?:\\.|[^'\\])*'/gy },
+    { className: 'code-token-keyword', regex: /^[ \t-]*[A-Za-z0-9_.-]+(?=\s*:)/gmy },
+    { className: 'code-token-number', regex: /\b\d+(?:\.\d+)?\b/gy },
+    { className: 'code-token-keyword', regex: /\b(?:true|false|null|yes|no|on|off)\b/gy },
+    { className: 'code-token-operator', regex: /:/gy },
+    { className: 'code-token-punctuation', regex: /[-[\]{},]/gy }
+  ]);
+}
+
+function tokenizeHtml(source: string) {
+  return tokenizeWithPatterns(source, [
+    { className: 'code-token-comment', regex: /<!--[\s\S]*?-->/gy },
+    { className: 'code-token-keyword', regex: /<\/?[A-Za-z][A-Za-z0-9-]*/gy },
+    { className: 'code-token-string', regex: /"(?:\\.|[^"\\])*"/gy },
+    { className: 'code-token-string', regex: /'(?:\\.|[^'\\])*'/gy },
+    { className: 'code-token-operator', regex: /=/gy },
+    { className: 'code-token-punctuation', regex: /\/?>/gy }
+  ]);
+}
+
+function tokenizeCss(source: string) {
+  return tokenizeWithPatterns(source, [
+    { className: 'code-token-comment', regex: /\/\*[\s\S]*?\*\//gy },
+    { className: 'code-token-keyword', regex: /@[A-Za-z-]+/gy },
+    { className: 'code-token-string', regex: /"(?:\\.|[^"\\])*"/gy },
+    { className: 'code-token-string', regex: /'(?:\\.|[^'\\])*'/gy },
+    { className: 'code-token-number', regex: /\b\d+(?:\.\d+)?(?:px|rem|em|vh|vw|%|s|ms|deg)?\b/gy },
+    { className: 'code-token-keyword', regex: /#[A-Fa-f0-9]{3,8}\b/gy },
+    { className: 'code-token-keyword', regex: /(?<![.#@])\b[A-Za-z-]+(?=\s*:)/gy },
+    { className: 'code-token-operator', regex: /:/gy },
+    { className: 'code-token-punctuation', regex: /[{}();,.]/gy }
+  ]);
+}
+
+function tokenizeSql(source: string) {
+  return tokenizeWithPatterns(source, [
+    { className: 'code-token-comment', regex: /--[^\n]*/gy },
+    { className: 'code-token-comment', regex: /\/\*[\s\S]*?\*\//gy },
+    { className: 'code-token-string', regex: /'(?:''|[^'])*'/gy },
+    {
+      className: 'code-token-keyword',
+      regex: /\b(?:SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|JOIN|LEFT|RIGHT|INNER|OUTER|ON|GROUP|BY|ORDER|HAVING|LIMIT|OFFSET|AS|AND|OR|NOT|NULL|IS|IN|LIKE|CREATE|TABLE|ALTER|DROP|DISTINCT)\b/gy
+    },
+    { className: 'code-token-number', regex: /\b\d+(?:\.\d+)?\b/gy },
+    { className: 'code-token-operator', regex: /<>|!=|<=|>=|==|=|<|>|\*|\+|-|\//gy },
+    { className: 'code-token-punctuation', regex: /[(),.;]/gy }
+  ]);
+}
+
+function tokenizeDiff(source: string) {
+  const lines = source.split('\n');
+  const tokens: Token[] = [];
+
+  lines.forEach((line, index) => {
+    if (/^(?:diff|index) /.test(line) || /^@@/.test(line)) {
+      tokens.push({ className: 'code-token-keyword', value: line });
+    } else if (/^\+/.test(line)) {
+      tokens.push({ className: 'code-token-string', value: line });
+    } else if (/^-/.test(line)) {
+      tokens.push({ className: 'code-token-comment', value: line });
+    } else {
+      tokens.push({ value: line });
+    }
+
+    if (index < lines.length - 1) {
+      tokens.push({ value: '\n' });
+    }
+  });
+
+  return tokens;
+}
+
+function tokenizeMarkdown(source: string) {
+  const lines = source.split('\n');
+  const tokens: Token[] = [];
+
+  lines.forEach((line, index) => {
+    if (/^\s{0,3}#{1,6}\s/.test(line)) {
+      tokens.push({ className: 'code-token-keyword', value: line });
+    } else if (/^\s*>\s?/.test(line)) {
+      tokens.push({ className: 'code-token-comment', value: line });
+    } else if (/^\s*[-*+]\s/.test(line) || /^\s*\d+\.\s/.test(line)) {
+      tokens.push({ className: 'code-token-operator', value: line });
+    } else if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+      tokens.push({ className: 'code-token-punctuation', value: line });
+    } else {
+      const inlineTokens = tokenizeWithPatterns(line, [
+        { className: 'code-token-string', regex: /`[^`]+`/gy },
+        { className: 'code-token-keyword', regex: /\*\*[^*]+\*\*/gy },
+        { className: 'code-token-operator', regex: /\[[^\]]+\]\([^)]+\)/gy }
+      ]);
+      tokens.push(...inlineTokens);
+    }
+
+    if (index < lines.length - 1) {
+      tokens.push({ value: '\n' });
+    }
+  });
+
+  return tokens;
+}
+
+function tokenize(source: string, language?: string) {
+  switch (normalizeCodeLanguage(language)) {
+    case 'javascript':
+    case 'typescript':
+      return tokenizeJavascript(source);
+    case 'python':
+      return tokenizePython(source);
+    case 'bash':
+      return tokenizeBash(source);
+    case 'json':
+      return tokenizeJson(source);
+    case 'yaml':
+      return tokenizeYaml(source);
+    case 'html':
+      return tokenizeHtml(source);
+    case 'css':
+      return tokenizeCss(source);
+    case 'sql':
+      return tokenizeSql(source);
+    case 'diff':
+      return tokenizeDiff(source);
+    case 'markdown':
+      return tokenizeMarkdown(source);
+    default:
+      return [{ value: source }];
+  }
+}
+
+function renderTokens(tokens: Token[]): ReactNode[] {
+  return tokens.map((token, index) =>
+    token.className ? (
+      <span key={`${token.className}-${index}`} className={token.className}>
+        {token.value}
+      </span>
+    ) : (
+      <span key={`plain-${index}`}>{token.value}</span>
+    )
+  );
+}
+
+export default function CodeBlock({ language, source }: CodeBlockProps) {
+  const normalizedLanguage = normalizeCodeLanguage(language);
+  const label = normalizedLanguage ?? 'text';
+
+  return (
+    <div className="code-block-card" data-testid="code-block">
+      <div className="code-block-header">
+        <span className="code-block-language" data-testid="code-block-language">
+          {label}
+        </span>
+      </div>
+      <pre className="code-block">
+        <code className="code-block-content">{renderTokens(tokenize(source, normalizedLanguage))}</code>
+      </pre>
+    </div>
+  );
+}

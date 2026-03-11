@@ -94,7 +94,61 @@ test('renders markdown fenced blocks as source code blocks', () => {
   );
 
   const codeBlock = screen.getByTestId('code-block');
-  expect(codeBlock.tagName).toBe('PRE');
+  expect(codeBlock.tagName).toBe('DIV');
+  expect(screen.getByTestId('code-block-language')).toHaveTextContent('markdown');
   expect(codeBlock).toHaveTextContent('# [Feature Name] Implementation Plan');
   expect(codeBlock).toHaveTextContent('**Goal:** [One sentence describing what this builds]');
+});
+
+test('renders javascript fenced blocks with a language badge and formatted code card', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`javascript
+slide.addImage({
+  path: "image.png",
+  x: 1, y: 1, w: 5, h: 3,
+  rotate: 45,
+  transparency: 50
+});
+\`\`\``}
+    />
+  );
+
+  expect(screen.getByTestId('code-block-language')).toHaveTextContent('javascript');
+  expect(screen.getByTestId('code-block')).toHaveTextContent('slide.addImage({');
+});
+
+test('renders python fenced blocks with syntax highlighting', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`python
+def greet(name):
+    # Say hello
+    return f"Hello, {name}"
+\`\`\``}
+    />
+  );
+
+  expect(screen.getByTestId('code-block-language')).toHaveTextContent('python');
+  expect(document.querySelector('.code-token-keyword')?.textContent).toContain('def');
+  expect(document.querySelector('.code-token-comment')?.textContent).toContain('# Say hello');
+});
+
+test('renders bash aliases with syntax highlighting', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`sh
+if [ -f ".env" ]; then
+  echo "$HOME"
+fi
+\`\`\``}
+    />
+  );
+
+  expect(screen.getByTestId('code-block-language')).toHaveTextContent('bash');
+  const keywords = Array.from(document.querySelectorAll('.code-token-keyword')).map((node) =>
+    node.textContent?.trim()
+  );
+  expect(keywords).toContain('if');
+  expect(screen.getByTestId('code-block')).toHaveTextContent('$HOME');
 });

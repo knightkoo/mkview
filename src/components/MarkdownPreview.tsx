@@ -1,6 +1,7 @@
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import CodeBlock from './CodeBlock';
 import DiagramBlock from './DiagramBlock';
 import { extractCodeText, isDiagramLanguage, normalizeLanguage } from '../lib/diagramBlock';
 import { extractFrontmatter } from '../lib/frontmatter';
@@ -45,11 +46,17 @@ export default function MarkdownPreview({ source }: MarkdownPreviewProps) {
         return <>{children}</>;
       }
 
-      return (
-        <pre className="code-block" data-testid="code-block">
-          {children}
-        </pre>
-      );
+      const source =
+        typeof child === 'object' &&
+        child !== null &&
+        'props' in child &&
+        typeof child.props === 'object' &&
+        child.props !== null &&
+        'children' in child.props
+          ? extractCodeText(child.props.children)
+          : extractCodeText(children);
+
+      return <CodeBlock language={language ?? undefined} source={source} />;
     }
   };
 
