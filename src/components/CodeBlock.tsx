@@ -146,11 +146,17 @@ function tokenizeBash(source: string) {
     { className: 'code-token-string', regex: /"(?:\\.|[^"\\])*"/gy },
     { className: 'code-token-string', regex: /'(?:\\.|[^'\\])*'/gy },
     {
+      className: 'code-token-command',
+      regex: /(?:^|(?<=\n)|(?<=&&)|(?<=\|\|)|(?<=;))[ \t]*(?:sudo[ \t]+)?[A-Za-z_./][A-Za-z0-9_./-]*/gy
+    },
+    { className: 'code-token-option', regex: /(?:^|(?<=\s))--?[A-Za-z0-9][A-Za-z0-9-]*/gy },
+    {
       className: 'code-token-keyword',
       regex: /\b(?:if|then|else|elif|fi|for|do|done|while|case|esac|function|in|select|until|time)\b/gy
     },
     { className: 'code-token-number', regex: /\b\d+\b/gy },
-    { className: 'code-token-operator', regex: /\$\{[^}]+\}|\$[A-Za-z_][A-Za-z0-9_]*|\|\||&&|<<-?|>>|[|&<>!=]/gy },
+    { className: 'code-token-variable', regex: /\$\{[^}]+\}|\$[A-Za-z_][A-Za-z0-9_]*/gy },
+    { className: 'code-token-operator', regex: /\|\||&&|<<-?|>>|[|&<>!=]/gy },
     { className: 'code-token-punctuation', regex: /[()[\]{},.;]/gy }
   ]);
 }

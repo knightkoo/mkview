@@ -334,6 +334,11 @@ label {
   color: #186c5a;
 }
 
+.code-token-command {
+  color: #0d5ea8;
+  font-weight: 700;
+}
+
 .code-token-keyword {
   color: #7a2fb4;
   font-weight: 600;
@@ -341,6 +346,15 @@ label {
 
 .code-token-number {
   color: #0d5ea8;
+}
+
+.code-token-option {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.code-token-variable {
+  color: #8b5cf6;
 }
 
 .code-token-operator {

@@ -146,9 +146,34 @@ fi
   );
 
   expect(screen.getByTestId('code-block-language')).toHaveTextContent('bash');
-  const keywords = Array.from(document.querySelectorAll('.code-token-keyword')).map((node) =>
+  const highlightedWords = Array.from(
+    document.querySelectorAll('.code-token-keyword, .code-token-command')
+  ).map((node) =>
     node.textContent?.trim()
   );
-  expect(keywords).toContain('if');
+  expect(highlightedWords).toContain('if');
   expect(screen.getByTestId('code-block')).toHaveTextContent('$HOME');
+});
+
+test('highlights bash commands and options separately', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`bash
+mkdir -p dist/tmp
+rm -rf dist/tmp
+\`\`\``}
+    />
+  );
+
+  const commands = Array.from(document.querySelectorAll('.code-token-command')).map((node) =>
+    node.textContent?.trim()
+  );
+  const options = Array.from(document.querySelectorAll('.code-token-option')).map((node) =>
+    node.textContent?.trim()
+  );
+
+  expect(commands).toContain('mkdir');
+  expect(commands).toContain('rm');
+  expect(options).toContain('-p');
+  expect(options).toContain('-rf');
 });
