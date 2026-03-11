@@ -186,6 +186,52 @@ body.resizing-panels {
   padding: 1rem;
 }
 
+.diagram-output--interactive {
+  padding: 0;
+}
+
+.diagram-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(31, 41, 51, 0.08);
+  background: rgba(247, 244, 234, 0.9);
+}
+
+.diagram-toolbar-button {
+  border: 1px solid rgba(31, 41, 51, 0.14);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  background: #fffdfa;
+  color: #3e2f08;
+  font: inherit;
+  cursor: pointer;
+}
+
+.diagram-viewport {
+  overflow: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  padding: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.diagram-canvas {
+  flex: 0 0 auto;
+}
+
+.diagram-graph {
+  transform-origin: top left;
+  line-height: 0;
+}
+
+.diagram-graph svg {
+  display: block;
+}
+
 .diagram-loading {
   padding: 1rem;
   color: #52606d;
