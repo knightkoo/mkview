@@ -12,6 +12,7 @@ const STORAGE_KEY = 'markdown-viewer.input-width';
 export default function App() {
   const [source, setSource] = useState(sampleMarkdown);
   const [inputWidth, setInputWidth] = useState(DEFAULT_INPUT_WIDTH);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -54,25 +55,55 @@ export default function App() {
   }
 
   return (
-    <main
-      className="app-shell"
-      style={{
-        gridTemplateColumns: `${inputWidth}px ${RESIZE_HANDLE_WIDTH}px minmax(0, 1fr)`
-      }}
-    >
-      <MarkdownInputPanel source={source} onChange={setSource} />
-      <div
-        className="resize-handle"
-        data-testid="resize-handle"
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="Resize panels"
-        onMouseDown={(event) => {
-          event.preventDefault();
-          startResize(event.clientX);
+    <>
+      {sidebarCollapsed ? (
+        <button
+          type="button"
+          className="sidebar-reopen-button"
+          aria-label="Expand sidebar"
+          onClick={() => {
+            setSidebarCollapsed(false);
+          }}
+        >
+          <span aria-hidden="true">→</span>
+        </button>
+      ) : null}
+      <main
+        className="app-shell"
+        style={{
+          gridTemplateColumns: sidebarCollapsed
+            ? '0px 0px minmax(0, 1fr)'
+            : `${inputWidth}px ${RESIZE_HANDLE_WIDTH}px minmax(0, 1fr)`
         }}
-      />
-      <MarkdownPreview source={source} onSourceChange={setSource} />
-    </main>
+      >
+        {sidebarCollapsed ? null : (
+          <MarkdownInputPanel
+            source={source}
+            onChange={setSource}
+            onCollapse={() => {
+              setSidebarCollapsed(true);
+            }}
+          />
+        )}
+        {sidebarCollapsed ? null : (
+          <div
+            className="resize-handle"
+            data-testid="resize-handle"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize panels"
+            onMouseDown={(event) => {
+              event.preventDefault();
+              startResize(event.clientX);
+            }}
+          />
+        )}
+        <MarkdownPreview
+          source={source}
+          onSourceChange={setSource}
+          style={sidebarCollapsed ? { gridColumn: '3' } : undefined}
+        />
+      </main>
+    </>
   );
 }

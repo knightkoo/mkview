@@ -4,11 +4,13 @@ import { readDroppedMarkdownFile } from '../lib/readDroppedMarkdownFile';
 type MarkdownInputPanelProps = {
   source: string;
   onChange: (value: string) => void;
+  onCollapse: () => void;
 };
 
 export default function MarkdownInputPanel({
   source,
-  onChange
+  onChange,
+  onCollapse
 }: MarkdownInputPanelProps) {
   const [isDragActive, setIsDragActive] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -55,6 +57,19 @@ export default function MarkdownInputPanel({
         });
       }}
     >
+      <div className="input-panel-header">
+        <button
+          type="button"
+          className="sidebar-toggle-button"
+          aria-label="Collapse sidebar"
+          onClick={onCollapse}
+        >
+          <span className="sidebar-toggle-icon" aria-hidden="true">
+            ←
+          </span>
+          <span>Collapse sidebar</span>
+        </button>
+      </div>
       <textarea
         ref={textareaRef}
         id="markdown-input"

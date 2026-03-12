@@ -11,11 +11,13 @@ import { readDroppedMarkdownFile } from '../lib/readDroppedMarkdownFile';
 type MarkdownPreviewProps = {
   source: string;
   onSourceChange?: (value: string) => void;
+  style?: React.CSSProperties;
 };
 
 export default function MarkdownPreview({
   source,
-  onSourceChange
+  onSourceChange,
+  style
 }: MarkdownPreviewProps) {
   const [isDragActive, setIsDragActive] = useState(false);
   const { content, metadata } = extractFrontmatter(source);
@@ -71,6 +73,7 @@ export default function MarkdownPreview({
     <section
       aria-label="Markdown Preview"
       data-testid="preview-panel"
+      style={style}
       className={`panel preview-panel${isDragActive ? ' preview-panel-dragging' : ''}`}
       onDragOver={(event) => {
         event.preventDefault();

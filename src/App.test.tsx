@@ -52,6 +52,36 @@ test('updates the input panel width while dragging the resize handle', () => {
   expect(window.localStorage.getItem('markdown-viewer.input-width')).toBe('520');
 });
 
+test('collapses the sidebar and leaves an expand control on the left edge', () => {
+  render(<App />);
+
+  fireEvent.click(screen.getByRole('button', { name: /collapse sidebar/i }));
+
+  const expandButton = screen.getByRole('button', { name: /expand sidebar/i });
+
+  expect(screen.getByRole('main')).toHaveStyle({
+    gridTemplateColumns: '0px 0px minmax(0, 1fr)'
+  });
+  expect(screen.getByTestId('preview-panel')).toHaveStyle({
+    gridColumn: '3'
+  });
+  expect(expandButton).toBeInTheDocument();
+  expect(expandButton).toHaveClass('sidebar-reopen-button');
+  expect(screen.queryByTestId('resize-handle')).not.toBeInTheDocument();
+});
+
+test('reopens the sidebar after collapsing it', () => {
+  render(<App />);
+
+  fireEvent.click(screen.getByRole('button', { name: /collapse sidebar/i }));
+  fireEvent.click(screen.getByRole('button', { name: /expand sidebar/i }));
+
+  expect(screen.getByRole('main')).toHaveStyle({
+    gridTemplateColumns: '420px 12px minmax(0, 1fr)'
+  });
+  expect(screen.getByTestId('resize-handle')).toBeInTheDocument();
+});
+
 test('uses the full preview panel width for markdown content', () => {
   render(<App />);
   const preview = document.querySelector('.markdown-preview');

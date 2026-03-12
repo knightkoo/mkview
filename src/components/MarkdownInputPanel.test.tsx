@@ -4,7 +4,7 @@ import MarkdownInputPanel from './MarkdownInputPanel';
 test('loads markdown text when a file is dropped on the input panel', async () => {
   const onChange = vi.fn();
 
-  render(<MarkdownInputPanel source="" onChange={onChange} />);
+  render(<MarkdownInputPanel source="" onChange={onChange} onCollapse={vi.fn()} />);
 
   const file = new File(['# Dropped'], 'dragged.md', { type: 'text/markdown' });
 
@@ -22,9 +22,10 @@ test('loads markdown text when a file is dropped on the input panel', async () =
 });
 
 test('uses the full input panel as the markdown textarea surface', () => {
-  render(<MarkdownInputPanel source="# Title" onChange={vi.fn()} />);
+  render(<MarkdownInputPanel source="# Title" onChange={vi.fn()} onCollapse={vi.fn()} />);
 
   expect(screen.getByLabelText(/markdown input/i)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /collapse sidebar/i })).toBeInTheDocument();
   expect(screen.queryByText(/markdown viewer/i)).not.toBeInTheDocument();
   expect(screen.queryByText(/paste markdown and preview it live/i)).not.toBeInTheDocument();
   expect(screen.queryByText(/upload markdown/i)).not.toBeInTheDocument();
