@@ -1,6 +1,7 @@
 :root {
   color: #1f2933;
   background: #f7f4ea;
+  --preview-surface: rgba(255, 253, 248, 0.88);
   font-family:
     "SF Pro Text",
     "SF Pro Display",
@@ -45,7 +46,8 @@ body.resizing-panels {
 .input-panel {
   display: flex;
   flex-direction: column;
-  overflow: auto;
+  padding: 0;
+  overflow: hidden;
   min-height: 0;
   border-right: 1px solid rgba(31, 41, 51, 0.14);
   background: rgba(255, 252, 245, 0.72);
@@ -92,11 +94,13 @@ body.resizing-panels {
 
 .markdown-input {
   flex: 1 1 auto;
+  display: block;
   width: 100%;
   min-height: 0;
+  height: 100%;
   border: 0;
   border-radius: 0;
-  padding: 0;
+  padding: 0 1.5rem 1.5rem;
   box-sizing: border-box;
   font:
     500 1rem/1.65 "SF Pro Text",
@@ -109,7 +113,8 @@ body.resizing-panels {
     sans-serif;
   letter-spacing: -0.01em;
   resize: none;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: transparent;
   outline: none;
 }
@@ -117,7 +122,11 @@ body.resizing-panels {
 .input-panel-header {
   display: flex;
   align-items: center;
-  padding: 0 0 1rem;
+  padding: 1.5rem 1.5rem 1rem;
+  background:
+    radial-gradient(circle at top left, rgba(184, 143, 58, 0.24), transparent 30%),
+    linear-gradient(135deg, #f7f4ea 0%, #efe7d2 100%);
+  border-bottom: 1px solid rgba(31, 41, 51, 0.08);
 }
 
 .sidebar-toggle-button,
@@ -186,7 +195,7 @@ body.resizing-panels {
   max-width: none;
   margin: 0;
   box-sizing: border-box;
-  background: rgba(255, 253, 248, 0.88);
+  background: var(--preview-surface);
   border: 1px solid rgba(31, 41, 51, 0.1);
   border-radius: 1.25rem;
   padding: 2rem;

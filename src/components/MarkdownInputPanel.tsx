@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { readDroppedMarkdownFile } from '../lib/readDroppedMarkdownFile';
 
 type MarkdownInputPanelProps = {
@@ -13,21 +13,6 @@ export default function MarkdownInputPanel({
   onCollapse
 }: MarkdownInputPanelProps) {
   const [isDragActive, setIsDragActive] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-
-  function syncTextareaHeight() {
-    const textarea = textareaRef.current;
-    if (!textarea) {
-      return;
-    }
-
-    textarea.style.height = '0px';
-    textarea.style.height = `${textarea.scrollHeight}px`;
-  }
-
-  useLayoutEffect(() => {
-    syncTextareaHeight();
-  }, [source]);
 
   return (
     <section
@@ -57,7 +42,7 @@ export default function MarkdownInputPanel({
         });
       }}
     >
-      <div className="input-panel-header">
+      <div className="input-panel-header" data-testid="input-panel-header">
         <button
           type="button"
           className="sidebar-toggle-button"
@@ -71,14 +56,12 @@ export default function MarkdownInputPanel({
         </button>
       </div>
       <textarea
-        ref={textareaRef}
         id="markdown-input"
         aria-label="Markdown Input"
         placeholder="Paste Markdown here"
         value={source}
         onChange={(event) => {
           onChange(event.target.value);
-          syncTextareaHeight();
         }}
         className="markdown-input"
       />
