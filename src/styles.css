@@ -397,6 +397,9 @@ label {
 
 .code-block-copy-button {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid rgba(31, 41, 51, 0.14);
   border-radius: 999px;
   padding: 0.14rem 0.55rem;
@@ -407,11 +410,39 @@ label {
   font-weight: 700;
   letter-spacing: 0.03em;
   cursor: pointer;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.72),
+    0 1px 2px rgba(31, 41, 51, 0.08);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.code-block-copy-button-fixed {
+  min-width: 3.6rem;
 }
 
 .code-block-copy-button:hover {
   background: rgba(255, 250, 240, 1);
   color: #7c5e10;
+}
+
+.code-block-copy-button:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: inset 0 1px 2px rgba(31, 41, 51, 0.16);
+  background: rgba(239, 231, 210, 0.95);
+}
+
+.code-block-copy-button-copied {
+  border-color: rgba(22, 101, 52, 0.26);
+  background: rgba(220, 252, 231, 0.95);
+  color: #166534;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.72),
+    0 0 0 1px rgba(34, 197, 94, 0.08);
 }
 
 .code-block {

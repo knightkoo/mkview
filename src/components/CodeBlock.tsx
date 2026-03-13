@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 type CodeBlockProps = {
@@ -360,9 +361,27 @@ function renderTokens(tokens: Token[]): ReactNode[] {
 export default function CodeBlock({ language, source }: CodeBlockProps) {
   const normalizedLanguage = normalizeCodeLanguage(language);
   const label = normalizedLanguage ?? 'text';
+  const [copyState, setCopyState] = useState<'idle' | 'copied'>('idle');
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   async function handleCopy() {
     await navigator.clipboard.writeText(source);
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    setCopyState('copied');
+    resetTimerRef.current = window.setTimeout(() => {
+      setCopyState('idle');
+      resetTimerRef.current = null;
+    }, 1500);
   }
 
   return (
@@ -374,10 +393,15 @@ export default function CodeBlock({ language, source }: CodeBlockProps) {
         >
           {label}
         </span>
-        <button type="button" className="code-block-copy-button" aria-label="Copy code" onClick={() => {
-          void handleCopy();
-        }}>
-          Copy
+        <button
+          type="button"
+          className={`code-block-copy-button code-block-copy-button-fixed${copyState === 'copied' ? ' code-block-copy-button-copied' : ''}`}
+          aria-label="Copy code"
+          onClick={() => {
+            void handleCopy();
+          }}
+        >
+          {copyState === 'copied' ? '✓' : 'Copy'}
         </button>
       </div>
       <pre className="code-block">

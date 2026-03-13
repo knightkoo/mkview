@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import MarkdownPreview from './MarkdownPreview';
 import '../styles.css';
 
@@ -170,6 +170,7 @@ const value = 1;
 });
 
 test('copies fenced code block source from the header button', async () => {
+  vi.useFakeTimers();
   render(
     <MarkdownPreview
       source={`\`\`\`javascript
@@ -178,9 +179,46 @@ const value = 1;
     />
   );
 
-  fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+  const copyButton = screen.getByRole('button', { name: 'Copy code' });
+
+  await act(async () => {
+    fireEvent.click(copyButton);
+    await Promise.resolve();
+  });
 
   expect(navigator.clipboard.writeText).toHaveBeenCalledWith('const value = 1;');
+  expect(copyButton).toHaveTextContent('✓');
+
+  act(() => {
+    vi.advanceTimersByTime(1500);
+  });
+
+  expect(copyButton).toHaveTextContent('Copy');
+  vi.useRealTimers();
+});
+
+test('keeps the copy button width stable across copy states', async () => {
+  vi.useFakeTimers();
+  render(
+    <MarkdownPreview
+      source={`\`\`\`javascript
+const value = 1;
+\`\`\``}
+    />
+  );
+
+  const copyButton = screen.getByRole('button', { name: 'Copy code' });
+
+  expect(copyButton).toHaveClass('code-block-copy-button-fixed');
+
+  await act(async () => {
+    fireEvent.click(copyButton);
+    await Promise.resolve();
+  });
+
+  expect(copyButton).toHaveTextContent('✓');
+  expect(copyButton).toHaveClass('code-block-copy-button-fixed');
+  vi.useRealTimers();
 });
 
 test('renders python fenced blocks with syntax highlighting', () => {
