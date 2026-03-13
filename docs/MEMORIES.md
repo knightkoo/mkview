@@ -22,6 +22,8 @@ Current product shape:
 - YAML frontmatter extraction and rendering as a metadata table above the main body
 - Plain fenced code blocks rendered as styled code cards
 - Single line breaks in normal Markdown prose are preserved in preview using CSS `white-space: pre-line`
+- Plain hex color strings like `#000000` render with an inline color swatch in normal markdown prose
+- Frontmatter metadata values also render inline color swatches for plain hex color strings
 
 ### Diagram Rendering
 - `mermaid` fenced blocks render through the Mermaid runtime
@@ -119,6 +121,8 @@ Key milestones, oldest to newest:
 - 2026-03-14 extended `javascript` highlighting to distinguish common class names, function names, properties, and variables
 - 2026-03-14 added math equation rendering for `$...$` inline math and `$$...$$` display math
 - 2026-03-14 enabled raw HTML rendering inside markdown content
+- 2026-03-14 added inline color swatches for plain hex color text in markdown prose
+- 2026-03-14 extended hex color swatches to frontmatter metadata values
 
 ## Current Styling Notes
 

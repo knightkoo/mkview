@@ -10,7 +10,9 @@ import CodeBlock from './CodeBlock';
 import DiagramBlock from './DiagramBlock';
 import { extractCodeText, isDiagramLanguage, normalizeLanguage } from '../lib/diagramBlock';
 import { extractFrontmatter } from '../lib/frontmatter';
+import { splitHexColorText } from '../lib/colorSwatches';
 import { normalizeDisplayMath } from '../lib/math';
+import rehypeColorSwatches from '../lib/rehypeColorSwatches';
 import {
   readDroppedMarkdownFile,
   UnsupportedDroppedFileError
@@ -41,6 +43,24 @@ export default function MarkdownPreview({
 
     panelRef.current.scrollTop = 0;
   }, [resetScrollKey]);
+
+  function renderTextWithColorSwatches(value: string) {
+    return splitHexColorText(value).map((part, index) =>
+      part.type === 'color' ? (
+        <span key={`${part.value}-${index}`} className="markdown-color-chip">
+          {part.value}
+          <span
+            className="markdown-color-swatch"
+            data-color={part.value}
+            aria-hidden="true"
+            style={{ backgroundColor: part.value }}
+          />
+        </span>
+      ) : (
+        <span key={`text-${index}`}>{part.value}</span>
+      )
+    );
+  }
 
   const components: Components = {
     code({ className, children, ...props }) {
@@ -124,6 +144,21 @@ export default function MarkdownPreview({
           {children}
         </blockquote>
       );
+    },
+    span({ children, ...props }) {
+      const dataColor =
+        'data-color' in props && typeof props['data-color'] === 'string'
+          ? props['data-color']
+          : undefined;
+
+      return (
+        <span
+          {...props}
+          style={dataColor ? { backgroundColor: dataColor } : undefined}
+        >
+          {children}
+        </span>
+      );
     }
   };
 
@@ -179,7 +214,7 @@ export default function MarkdownPreview({
                 {metadata.map(([key, value]) => (
                   <tr key={key}>
                     <th scope="row">{key}</th>
-                    <td>{value}</td>
+                    <td>{renderTextWithColorSwatches(value)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -188,7 +223,7 @@ export default function MarkdownPreview({
         ) : null}
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkMath]}
-          rehypePlugins={[rehypeRaw, rehypeKatex]}
+          rehypePlugins={[rehypeRaw, rehypeKatex, rehypeColorSwatches]}
           components={components}
         >
           {normalizedContent}

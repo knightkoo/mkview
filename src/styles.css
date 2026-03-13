@@ -298,6 +298,21 @@ label {
   line-height: 1.6;
 }
 
+.markdown-color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32em;
+}
+
+.markdown-color-swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  border: 1px solid rgba(31, 41, 51, 0.22);
+  border-radius: 0.22rem;
+  vertical-align: middle;
+}
+
 .markdown-preview .inline-code {
   display: inline-block;
   padding: 0.12em 0.5em;

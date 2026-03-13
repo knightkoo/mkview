@@ -109,6 +109,21 @@ test('styles blockquotes in markdown preview', () => {
   expect(quote).toHaveClass('markdown-blockquote');
 });
 
+test('renders hex color text with a preview swatch outside inline code', () => {
+  const { container } = render(
+    <MarkdownPreview
+      source={'Primary color #000000 and code `#ffffff` should stay plain.'}
+    />
+  );
+
+  const swatches = container.querySelectorAll('.markdown-color-swatch');
+
+  expect(screen.getByText(/Primary color/)).toHaveTextContent('#000000');
+  expect(swatches).toHaveLength(1);
+  expect(swatches[0]).toHaveAttribute('data-color', '#000000');
+  expect(screen.getByText('#ffffff').closest('code')).toHaveClass('inline-code');
+});
+
 test('keeps ordered list markers on the same line as the list item text', () => {
   const { container } = render(
     <MarkdownPreview
@@ -179,6 +194,26 @@ Body`}
   expect(screen.queryByTestId('frontmatter-table')).not.toBeInTheDocument();
   expect(screen.getByText('title Hello World')).toBeInTheDocument();
   expect(screen.getByText('Body')).toBeInTheDocument();
+});
+
+test('renders hex color swatches inside frontmatter values', () => {
+  const { container } = render(
+    <MarkdownPreview
+      source={`---
+accent: #000000
+---
+
+Body`}
+    />
+  );
+
+  const frontmatterTable = screen.getByTestId('frontmatter-table');
+  const swatches = frontmatterTable.querySelectorAll('.markdown-color-swatch');
+
+  expect(frontmatterTable).toHaveTextContent('#000000');
+  expect(swatches).toHaveLength(1);
+  expect(swatches[0]).toHaveAttribute('data-color', '#000000');
+  expect(container.querySelector('.markdown-preview')).toHaveTextContent('Body');
 });
 
 test('renders markdown fenced blocks as source code blocks', () => {
