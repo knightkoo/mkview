@@ -151,18 +151,38 @@ test('renders javascript fenced blocks with a language badge and formatted code 
   render(
     <MarkdownPreview
       source={`\`\`\`javascript
-slide.addImage({
-  path: "image.png",
-  x: 1, y: 1, w: 5, h: 3,
-  rotate: 45,
-  transparency: 50
-});
+class SlideBuilder {
+  addImage(config) {
+    const rotate = config.rotate;
+    return this.output.imagePath;
+  }
+}
 \`\`\``}
     />
   );
 
   expect(screen.getByTestId('code-block-language')).toHaveTextContent('javascript');
-  expect(screen.getByTestId('code-block')).toHaveTextContent('slide.addImage({');
+  expect(screen.getByTestId('code-block')).toHaveTextContent('class SlideBuilder');
+
+  const classNames = Array.from(document.querySelectorAll('.code-token-class-name')).map((node) =>
+    node.textContent?.trim()
+  );
+  const functions = Array.from(document.querySelectorAll('.code-token-function')).map((node) =>
+    node.textContent?.trim()
+  );
+  const properties = Array.from(document.querySelectorAll('.code-token-property')).map((node) =>
+    node.textContent?.trim()
+  );
+  const variables = Array.from(document.querySelectorAll('.code-token-variable')).map((node) =>
+    node.textContent?.trim()
+  );
+
+  expect(classNames).toContain('SlideBuilder');
+  expect(functions).toContain('addImage');
+  expect(properties).toContain('rotate');
+  expect(properties).toContain('output');
+  expect(properties).toContain('imagePath');
+  expect(variables).toContain('config');
 });
 
 test('uses a compact code block header height', () => {

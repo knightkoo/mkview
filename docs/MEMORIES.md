@@ -114,6 +114,7 @@ Key milestones, oldest to newest:
 - 2026-03-14 added `cpp` code block highlighting with alias support for `c++`, `cc`, `cxx`, `hpp`, and `h`
 - 2026-03-14 extended `cpp` highlighting to distinguish common class names, function names, and variable identifiers
 - 2026-03-14 added `csharp` code block highlighting with alias support for `c#` and `cs`, including attributes, generic types, functions, and properties
+- 2026-03-14 extended `javascript` highlighting to distinguish common class names, function names, properties, and variables
 
 ## Current Styling Notes
 

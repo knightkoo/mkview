@@ -127,8 +127,24 @@ function tokenizeJavascript(source: string) {
       className: 'code-token-keyword',
       regex: /\b(?:await|break|case|catch|class|const|continue|default|delete|else|export|extends|false|finally|for|from|function|if|import|in|let|new|null|return|static|super|switch|this|throw|true|try|typeof|undefined|var|while|with|yield)\b/gy
     },
+    {
+      className: 'code-token-class-name',
+      regex: /\b[A-Z][A-Za-z0-9_]*\b(?=\s*(?:extends\b|\{|\())/gy
+    },
+    {
+      className: 'code-token-function',
+      regex: /\b[A-Za-z_$][A-Za-z0-9_$]*\b(?=\s*\()/gy
+    },
+    {
+      className: 'code-token-property',
+      regex: /\b[A-Za-z_$][A-Za-z0-9_$]*\b(?=\s*:)|(?<=\.)[A-Za-z_$][A-Za-z0-9_$]*\b/gy
+    },
+    {
+      className: 'code-token-variable',
+      regex: /\b[A-Za-z_$][A-Za-z0-9_$]*\b(?=\s*=)|\b[A-Za-z_$][A-Za-z0-9_$]*\b(?=\s*[),;])/gy
+    },
     { className: 'code-token-number', regex: /\b\d+(?:\.\d+)?\b/gy },
-    { className: 'code-token-operator', regex: /=>|===|!==|==|!=|<=|>=|&&|\|\||[=+\-*/%<>!?:]/gy },
+    { className: 'code-token-operator', regex: /=>|===|!==|==|!=|<=|>=|&&|\|\||\?\.|[=+\-*/%<>!?:]/gy },
     { className: 'code-token-punctuation', regex: /[()[\]{},.;]/gy }
   ]);
 }
