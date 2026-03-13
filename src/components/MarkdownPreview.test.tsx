@@ -401,3 +401,92 @@ port=8080
   expect(strings).toContain('localhost');
   expect(strings).toContain('8080');
 });
+
+test('highlights c++ aliases with syntax highlighting', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`c++
+#include <iostream>
+
+int main() {
+  // Print a value
+  const int value = 42;
+  if (value >= 0) {
+    std::cout << "ok" << std::endl;
+  }
+  return 0;
+}
+\`\`\``}
+    />
+  );
+
+  expect(screen.getByTestId('code-block-language')).toHaveTextContent('cpp');
+
+  const comments = Array.from(document.querySelectorAll('.code-token-comment')).map((node) =>
+    node.textContent?.trim()
+  );
+  const keywords = Array.from(document.querySelectorAll('.code-token-keyword')).map((node) =>
+    node.textContent?.trim()
+  );
+  const classNames = Array.from(document.querySelectorAll('.code-token-class-name')).map((node) =>
+    node.textContent?.trim()
+  );
+  const functions = Array.from(document.querySelectorAll('.code-token-function')).map((node) =>
+    node.textContent?.trim()
+  );
+  const variables = Array.from(document.querySelectorAll('.code-token-variable')).map((node) =>
+    node.textContent?.trim()
+  );
+  const numbers = Array.from(document.querySelectorAll('.code-token-number')).map((node) =>
+    node.textContent?.trim()
+  );
+  const operators = Array.from(document.querySelectorAll('.code-token-operator')).map((node) =>
+    node.textContent?.trim()
+  );
+
+  expect(comments).toContain('// Print a value');
+  expect(keywords).toContain('int');
+  expect(keywords).toContain('const');
+  expect(keywords).toContain('if');
+  expect(classNames).toContain('std::cout');
+  expect(functions).toContain('main');
+  expect(variables).toContain('value');
+  expect(numbers).toContain('42');
+  expect(operators).toContain('>=');
+  expect(operators).toContain('<<');
+});
+
+test('distinguishes cpp class, function, and variable identifiers in common unreal-style code', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`cpp
+class AMyGameState : public AGameStateBase
+{
+public:
+  virtual void GetLifetimeReplicatedProps() const override;
+  int32 TeamAScore = 0;
+  EGamePhase CurrentPhase = EGamePhase::Warmup;
+  void OnRep_GamePhase();
+};
+\`\`\``}
+    />
+  );
+
+  const classNames = Array.from(document.querySelectorAll('.code-token-class-name')).map((node) =>
+    node.textContent?.trim()
+  );
+  const functions = Array.from(document.querySelectorAll('.code-token-function')).map((node) =>
+    node.textContent?.trim()
+  );
+  const variables = Array.from(document.querySelectorAll('.code-token-variable')).map((node) =>
+    node.textContent?.trim()
+  );
+
+  expect(classNames).toContain('AMyGameState');
+  expect(classNames).toContain('AGameStateBase');
+  expect(classNames).toContain('EGamePhase');
+  expect(functions).toContain('GetLifetimeReplicatedProps');
+  expect(functions).toContain('OnRep_GamePhase');
+  expect(variables).toContain('TeamAScore');
+  expect(variables).toContain('CurrentPhase');
+});

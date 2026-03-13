@@ -38,6 +38,7 @@ Current product shape:
   - `typescript`, `ts`
   - `json`
   - `ini`
+  - `cpp`, `c++`, `cc`, `cxx`, `hpp`, `h`
   - `markdown`, `md`
   - `python`, `py`
   - `bash`, `sh`, `shell`, `zsh`
@@ -109,6 +110,8 @@ Key milestones, oldest to newest:
 - `04eb76e` preserved line breaks in Markdown preview
 - `8c9b5db` refined graph header sizing
 - 2026-03-14 added `ini` code block highlighting for sections, keys, values, and comments
+- 2026-03-14 added `cpp` code block highlighting with alias support for `c++`, `cc`, `cxx`, `hpp`, and `h`
+- 2026-03-14 extended `cpp` highlighting to distinguish common class names, function names, and variable identifiers
 
 ## Current Styling Notes
 

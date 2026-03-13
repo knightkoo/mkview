@@ -499,6 +499,16 @@ label {
   font-weight: 700;
 }
 
+.code-token-class-name {
+  color: #8b3f23;
+  font-weight: 700;
+}
+
+.code-token-function {
+  color: #18937b;
+  font-weight: 600;
+}
+
 .code-token-number {
   color: #0d5ea8;
 }
@@ -509,7 +519,7 @@ label {
 }
 
 .code-token-variable {
-  color: #8b5cf6;
+  color: #2563eb;
 }
 
 .code-token-operator {

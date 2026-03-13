@@ -7,7 +7,7 @@ export function normalizeLanguage(className?: string) {
     return null;
   }
 
-  const match = className.match(/language-([a-z0-9_-]+)/i);
+  const match = className.match(/language-([a-z0-9_+#-]+)/i);
   return match ? match[1].toLowerCase() : null;
 }
 
