@@ -3,6 +3,7 @@ import App from './App';
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.sessionStorage.clear();
 });
 
 test('renders markdown input and preview regions', () => {
@@ -103,4 +104,17 @@ test('loads markdown text when a file is dropped on the preview panel', async ()
   });
 
   expect(await screen.findByDisplayValue('# Preview Drop')).toBeInTheDocument();
+});
+
+test('restores the current markdown source after remounting within the same browser session', () => {
+  const { unmount } = render(<App />);
+
+  fireEvent.change(screen.getByLabelText(/markdown input/i), {
+    target: { value: '# Persisted Draft' }
+  });
+
+  unmount();
+  render(<App />);
+
+  expect(screen.getByDisplayValue('# Persisted Draft')).toBeInTheDocument();
 });

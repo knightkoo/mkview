@@ -8,9 +8,15 @@ const MIN_INPUT_WIDTH = 320;
 const MAX_INPUT_WIDTH = 900;
 const RESIZE_HANDLE_WIDTH = 12;
 const STORAGE_KEY = 'markdown-viewer.input-width';
+const SOURCE_STORAGE_KEY = 'markdown-viewer.session-source';
+
+function getInitialSource() {
+  const saved = window.sessionStorage.getItem(SOURCE_STORAGE_KEY);
+  return saved ?? sampleMarkdown;
+}
 
 export default function App() {
-  const [source, setSource] = useState(sampleMarkdown);
+  const [source, setSource] = useState(getInitialSource);
   const [inputWidth, setInputWidth] = useState(DEFAULT_INPUT_WIDTH);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -29,6 +35,10 @@ export default function App() {
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, String(inputWidth));
   }, [inputWidth]);
+
+  useEffect(() => {
+    window.sessionStorage.setItem(SOURCE_STORAGE_KEY, source);
+  }, [source]);
 
   function startResize(startX: number) {
     const handleMove = (event: MouseEvent) => {
