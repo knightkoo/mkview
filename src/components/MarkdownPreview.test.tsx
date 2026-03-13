@@ -72,6 +72,30 @@ $$\\sum_{i=1}^{n} i^2 = \\frac{n(n+1)(2n+1)}{6}$$`}
   expect(screen.getByText('Display equations:')).toBeInTheDocument();
 });
 
+test('renders raw html inline content', () => {
+  const { container } = render(
+    <MarkdownPreview
+      source={'Press <span data-testid="raw-inline">Ctrl</span> + <strong>Bold</strong>'}
+    />
+  );
+
+  expect(screen.getByTestId('raw-inline')).toHaveTextContent('Ctrl');
+  expect(container.querySelector('strong')).toHaveTextContent('Bold');
+});
+
+test('styles kbd elements as keyboard keys', () => {
+  render(
+    <MarkdownPreview
+      source={'Press <kbd>Ctrl</kbd> + <kbd>B</kbd> for bold text.'}
+    />
+  );
+
+  const key = screen.getByText('Ctrl');
+
+  expect(key.tagName).toBe('KBD');
+  expect(key).toHaveClass('markdown-kbd');
+});
+
 test('keeps ordered list markers on the same line as the list item text', () => {
   const { container } = render(
     <MarkdownPreview

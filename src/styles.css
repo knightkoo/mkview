@@ -328,6 +328,26 @@ label {
   font-size: 0.95em;
 }
 
+.markdown-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5em;
+  padding: 0.12em 0.52em;
+  margin: 0 0.08em;
+  border: 1px solid rgba(106, 117, 140, 0.38);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(35, 43, 61, 0.96), rgba(24, 31, 45, 0.96));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 1px 2px rgba(15, 23, 42, 0.22);
+  color: #e8edf7;
+  font-size: 0.82em;
+  font-weight: 700;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
 .frontmatter-card {
   margin-bottom: 1.5rem;
   border: 0;

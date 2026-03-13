@@ -5,6 +5,7 @@ import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import rehypeRaw from 'rehype-raw';
 import CodeBlock from './CodeBlock';
 import DiagramBlock from './DiagramBlock';
 import { extractCodeText, isDiagramLanguage, normalizeLanguage } from '../lib/diagramBlock';
@@ -109,6 +110,13 @@ export default function MarkdownPreview({
           <hr className="markdown-heading-divider" />
         </>
       );
+    },
+    kbd({ children, ...props }) {
+      return (
+        <kbd {...props} className="markdown-kbd">
+          {children}
+        </kbd>
+      );
     }
   };
 
@@ -173,7 +181,7 @@ export default function MarkdownPreview({
         ) : null}
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkMath]}
-          rehypePlugins={[rehypeKatex]}
+          rehypePlugins={[rehypeRaw, rehypeKatex]}
           components={components}
         >
           {normalizedContent}
