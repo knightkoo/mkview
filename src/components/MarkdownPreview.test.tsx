@@ -96,6 +96,19 @@ test('styles kbd elements as keyboard keys', () => {
   expect(key).toHaveClass('markdown-kbd');
 });
 
+test('styles blockquotes in markdown preview', () => {
+  render(
+    <MarkdownPreview
+      source={'Quote someone famous:\n> "The best way to predict the future is to invent it." - Alan Kay'}
+    />
+  );
+
+  const quote = screen.getByText(/The best way to predict the future/).closest('blockquote');
+
+  expect(quote).toBeInTheDocument();
+  expect(quote).toHaveClass('markdown-blockquote');
+});
+
 test('keeps ordered list markers on the same line as the list item text', () => {
   const { container } = render(
     <MarkdownPreview

@@ -117,6 +117,13 @@ export default function MarkdownPreview({
           {children}
         </kbd>
       );
+    },
+    blockquote({ children, ...props }) {
+      return (
+        <blockquote {...props} className="markdown-blockquote">
+          {children}
+        </blockquote>
+      );
     }
   };
 
