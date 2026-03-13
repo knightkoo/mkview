@@ -235,9 +235,17 @@ body.resizing-panels {
   color: #1f2933;
 }
 
-.markdown-preview h1 {
+.markdown-preview h1,
+.markdown-preview .markdown-heading-title {
   margin-top: 0;
+  margin-bottom: 0.08rem;
   font-size: clamp(2rem, 3.5vw, 3.1rem);
+}
+
+.markdown-preview .markdown-heading-divider {
+  margin: 0 0 1.4rem;
+  border: 0;
+  border-top: 1px solid rgba(31, 41, 51, 0.16);
 }
 
 .markdown-preview h2 {

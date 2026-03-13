@@ -17,6 +17,17 @@ test('renders plain markdown heading and paragraph content', () => {
   expect(screen.getByText('Hello')).toBeInTheDocument();
 });
 
+test('renders a divider directly below top-level headings', () => {
+  render(<MarkdownPreview source={'# Skills\n\nBody'} />);
+
+  const heading = screen.getByRole('heading', { name: 'Skills' });
+  const divider = document.querySelector('.markdown-heading-divider');
+
+  expect(heading).toBeInTheDocument();
+  expect(heading).toHaveClass('markdown-heading-title');
+  expect(divider).toBeInTheDocument();
+});
+
 test('renders GFM tables and task lists', () => {
   render(
     <MarkdownPreview

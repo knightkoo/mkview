@@ -97,6 +97,14 @@ export default function MarkdownPreview({
           : children;
 
       return <li {...props}>{content}</li>;
+    },
+    h1({ children, ...props }) {
+      return (
+        <>
+          <h1 {...props} className="markdown-heading-title">{children}</h1>
+          <hr className="markdown-heading-divider" />
+        </>
+      );
     }
   };
 
