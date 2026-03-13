@@ -361,12 +361,24 @@ export default function CodeBlock({ language, source }: CodeBlockProps) {
   const normalizedLanguage = normalizeCodeLanguage(language);
   const label = normalizedLanguage ?? 'text';
 
+  async function handleCopy() {
+    await navigator.clipboard.writeText(source);
+  }
+
   return (
     <div className="code-block-card" data-testid="code-block">
-      <div className="code-block-header">
-        <span className="code-block-language" data-testid="code-block-language">
+      <div className="code-block-header code-block-header-compact">
+        <span
+          className="code-block-language code-block-language-compact"
+          data-testid="code-block-language"
+        >
           {label}
         </span>
+        <button type="button" className="code-block-copy-button" aria-label="Copy code" onClick={() => {
+          void handleCopy();
+        }}>
+          Copy
+        </button>
       </div>
       <pre className="code-block">
         <code className="code-block-content">{renderTokens(tokenize(source, normalizedLanguage))}</code>

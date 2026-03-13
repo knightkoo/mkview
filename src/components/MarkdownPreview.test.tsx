@@ -1,6 +1,15 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import MarkdownPreview from './MarkdownPreview';
 import '../styles.css';
+
+beforeEach(() => {
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: {
+      writeText: vi.fn().mockResolvedValue(undefined)
+    }
+  });
+});
 
 test('renders plain markdown heading and paragraph content', () => {
   render(<MarkdownPreview source={'# Title\n\nHello'} />);
@@ -143,6 +152,35 @@ slide.addImage({
 
   expect(screen.getByTestId('code-block-language')).toHaveTextContent('javascript');
   expect(screen.getByTestId('code-block')).toHaveTextContent('slide.addImage({');
+});
+
+test('uses a compact code block header height', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`javascript
+const value = 1;
+\`\`\``}
+    />
+  );
+
+  const header = document.querySelector('.code-block-header');
+
+  expect(header).toHaveClass('code-block-header-compact');
+  expect(screen.getByTestId('code-block-language')).toHaveClass('code-block-language-compact');
+});
+
+test('copies fenced code block source from the header button', async () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`javascript
+const value = 1;
+\`\`\``}
+    />
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+
+  expect(navigator.clipboard.writeText).toHaveBeenCalledWith('const value = 1;');
 });
 
 test('renders python fenced blocks with syntax highlighting', () => {

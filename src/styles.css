@@ -366,10 +366,15 @@ label {
 .code-block-header {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
   padding: 0.65rem 1rem;
   border-bottom: 1px solid rgba(31, 41, 51, 0.08);
   background: rgba(31, 41, 51, 0.05);
+}
+
+.code-block-header-compact {
+  padding: 0.42rem 1rem;
 }
 
 .code-block-language {
@@ -383,6 +388,30 @@ label {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.code-block-language-compact {
+  padding: 0.12rem 0.5rem;
+  font-size: 0.67rem;
+}
+
+.code-block-copy-button {
+  flex: 0 0 auto;
+  border: 1px solid rgba(31, 41, 51, 0.14);
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
+  background: rgba(255, 253, 248, 0.92);
+  color: #364152;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.code-block-copy-button:hover {
+  background: rgba(255, 250, 240, 1);
+  color: #7c5e10;
 }
 
 .code-block {
