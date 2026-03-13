@@ -261,6 +261,42 @@ function tokenizeSql(source: string) {
   ]);
 }
 
+function tokenizeIni(source: string) {
+  const lines = source.split('\n');
+  const tokens: Token[] = [];
+
+  lines.forEach((line, index) => {
+    const commentMatch = line.match(/^[ \t]*[;#].*$/);
+    const sectionMatch = line.match(/^[ \t]*(\[[^\]\n]+\])[ \t]*$/);
+    const assignmentMatch = line.match(/^([ \t]*)([A-Za-z0-9_.-]+)([ \t]*[=:][ \t]*)(.*)$/);
+
+    if (commentMatch) {
+      tokens.push({ className: 'code-token-comment', value: line });
+    } else if (sectionMatch) {
+      const leadingWhitespace = line.slice(0, line.indexOf(sectionMatch[1]));
+      pushPlain(tokens, leadingWhitespace);
+      tokens.push({ className: 'code-token-section', value: sectionMatch[1] });
+      pushPlain(tokens, line.slice(leadingWhitespace.length + sectionMatch[1].length));
+    } else if (assignmentMatch) {
+      const [, leadingWhitespace, key, separator, value] = assignmentMatch;
+      pushPlain(tokens, leadingWhitespace);
+      tokens.push({ className: 'code-token-keyword', value: key });
+      tokens.push({ className: 'code-token-operator', value: separator });
+      if (value) {
+        tokens.push({ className: 'code-token-string', value });
+      }
+    } else {
+      tokens.push({ value: line });
+    }
+
+    if (index < lines.length - 1) {
+      tokens.push({ value: '\n' });
+    }
+  });
+
+  return tokens;
+}
+
 function tokenizeDiff(source: string) {
   const lines = source.split('\n');
   const tokens: Token[] = [];
@@ -337,6 +373,8 @@ function tokenize(source: string, language?: string) {
       return tokenizeCss(source);
     case 'sql':
       return tokenizeSql(source);
+    case 'ini':
+      return tokenizeIni(source);
     case 'diff':
       return tokenizeDiff(source);
     case 'markdown':

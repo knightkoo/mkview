@@ -494,6 +494,11 @@ label {
   font-weight: 600;
 }
 
+.code-token-section {
+  color: #aa5603;
+  font-weight: 700;
+}
+
 .code-token-number {
   color: #0d5ea8;
 }

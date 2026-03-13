@@ -362,3 +362,42 @@ Get-ChildItem -Force
   expect(options).toContain('-Force');
   expect(variables).toContain('$HOME');
 });
+
+test('highlights ini sections, keys, values, and comments', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`ini
+; app settings
+[server]
+host = localhost
+port=8080
+\`\`\``}
+    />
+  );
+
+  expect(screen.getByTestId('code-block-language')).toHaveTextContent('ini');
+
+  const comments = Array.from(document.querySelectorAll('.code-token-comment')).map((node) =>
+    node.textContent?.trim()
+  );
+  const sections = Array.from(document.querySelectorAll('.code-token-section')).map((node) =>
+    node.textContent?.trim()
+  );
+  const keywords = Array.from(document.querySelectorAll('.code-token-keyword')).map((node) =>
+    node.textContent?.trim()
+  );
+  const operators = Array.from(document.querySelectorAll('.code-token-operator')).map((node) =>
+    node.textContent?.trim()
+  );
+  const strings = Array.from(document.querySelectorAll('.code-token-string')).map((node) =>
+    node.textContent?.trim()
+  );
+
+  expect(comments).toContain('; app settings');
+  expect(sections).toContain('[server]');
+  expect(keywords).toContain('host');
+  expect(keywords).toContain('port');
+  expect(operators).toContain('=');
+  expect(strings).toContain('localhost');
+  expect(strings).toContain('8080');
+});
