@@ -169,6 +169,22 @@ const value = 1;
   expect(screen.getByTestId('code-block-language')).toHaveClass('code-block-language-compact');
 });
 
+test('uses a tighter code block line height for text output', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`text
+tests/
+├── claude-code/
+│   └── test-helpers.sh
+\`\`\``}
+    />
+  );
+
+  const codeBlockContent = document.querySelector('.code-block-content');
+
+  expect(codeBlockContent).toHaveClass('code-block-content-compact');
+});
+
 test('copies fenced code block source from the header button', async () => {
   vi.useFakeTimers();
   render(

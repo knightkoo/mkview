@@ -455,13 +455,17 @@ label {
   display: block;
   font-family: "SFMono-Regular", "Menlo", "Consolas", monospace;
   font-size: 0.95rem;
-  line-height: 1.7;
+  line-height: 1.6;
   white-space: pre;
   color: #243041;
 }
 
-.code-block-content > span {
+.code-block-content-compact {
   line-height: 1.45;
+}
+
+.code-block-content > span {
+  line-height: inherit;
 }
 
 .code-token-comment {

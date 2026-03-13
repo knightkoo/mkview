@@ -361,6 +361,10 @@ function renderTokens(tokens: Token[]): ReactNode[] {
 export default function CodeBlock({ language, source }: CodeBlockProps) {
   const normalizedLanguage = normalizeCodeLanguage(language);
   const label = normalizedLanguage ?? 'text';
+  const contentClassName =
+    normalizedLanguage === undefined || normalizedLanguage === 'text'
+      ? 'code-block-content code-block-content-compact'
+      : 'code-block-content';
   const [copyState, setCopyState] = useState<'idle' | 'copied'>('idle');
   const resetTimerRef = useRef<number | null>(null);
 
@@ -405,7 +409,7 @@ export default function CodeBlock({ language, source }: CodeBlockProps) {
         </button>
       </div>
       <pre className="code-block">
-        <code className="code-block-content">{renderTokens(tokenize(source, normalizedLanguage))}</code>
+        <code className={contentClassName}>{renderTokens(tokenize(source, normalizedLanguage))}</code>
       </pre>
     </div>
   );
