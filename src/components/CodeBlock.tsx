@@ -49,6 +49,10 @@ function normalizeCodeLanguage(language?: string) {
     return 'powershell';
   }
 
+  if (normalized === 'c#' || normalized === 'cs' || normalized === 'csharp') {
+    return 'csharp';
+  }
+
   if (
     normalized === 'c++' ||
     normalized === 'cc' ||
@@ -298,6 +302,36 @@ function tokenizeCpp(source: string) {
   ]);
 }
 
+function tokenizeCsharp(source: string) {
+  return tokenizeWithPatterns(source, [
+    { className: 'code-token-comment', regex: /\/\/[^\n]*/gy },
+    { className: 'code-token-comment', regex: /\/\*[\s\S]*?\*\//gy },
+    { className: 'code-token-string', regex: /@?"(?:\"\"|\\.|[^"\\])*"/gy },
+    { className: 'code-token-string', regex: /'(?:\\.|[^'\\])'/gy },
+    { className: 'code-token-attribute', regex: /\[[A-Za-z_][A-Za-z0-9_]*(?:\([^()\]]*\))?\]/gy },
+    {
+      className: 'code-token-keyword',
+      regex: /\b(?:abstract|as|async|await|base|bool|break|byte|case|catch|char|checked|class|const|continue|decimal|default|delegate|do|double|else|enum|event|explicit|extern|false|finally|fixed|float|for|foreach|get|goto|if|implicit|in|int|interface|internal|is|lock|long|namespace|new|null|object|operator|out|override|params|private|protected|public|readonly|record|ref|required|return|sbyte|sealed|set|short|sizeof|stackalloc|static|string|struct|switch|this|throw|true|try|typeof|uint|ulong|unchecked|unsafe|ushort|using|virtual|void|volatile|while)\b/gy
+    },
+    { className: 'code-token-function', regex: /\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\()/gy },
+    {
+      className: 'code-token-property',
+      regex: /\b[A-Z][A-Za-z0-9_]*\b(?=\s*\{\s*get\b)|\b[A-Z][A-Za-z0-9_]*\b(?=\s*=>)/gy
+    },
+    {
+      className: 'code-token-class-name',
+      regex: /\b(?:[A-Z][A-Za-z0-9_]*)(?=\s*(?:<|[.;,)\]}]))|\b(?:[A-Z][A-Za-z0-9_]*)\b/gy
+    },
+    {
+      className: 'code-token-variable',
+      regex: /\b[A-Za-z_][A-Za-z0-9_]*\b(?=\s*(?:=|;|,|\)|\]))/gy
+    },
+    { className: 'code-token-number', regex: /\b\d+(?:\.\d+)?(?:[dDfFmMuUlL]+)?\b/gy },
+    { className: 'code-token-operator', regex: /=>|\?\?=?|::|\.|\?\.|<=|>=|==|!=|&&|\|\||\+\+|--|[=+\-*/%&|^~!<>?:]/gy },
+    { className: 'code-token-punctuation', regex: /[()[\]{},;]/gy }
+  ]);
+}
+
 function tokenizeIni(source: string) {
   const lines = source.split('\n');
   const tokens: Token[] = [];
@@ -410,6 +444,8 @@ function tokenize(source: string, language?: string) {
       return tokenizeCss(source);
     case 'sql':
       return tokenizeSql(source);
+    case 'csharp':
+      return tokenizeCsharp(source);
     case 'cpp':
       return tokenizeCpp(source);
     case 'ini':

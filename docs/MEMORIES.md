@@ -39,6 +39,7 @@ Current product shape:
   - `json`
   - `ini`
   - `cpp`, `c++`, `cc`, `cxx`, `hpp`, `h`
+  - `csharp`, `c#`, `cs`
   - `markdown`, `md`
   - `python`, `py`
   - `bash`, `sh`, `shell`, `zsh`
@@ -112,6 +113,7 @@ Key milestones, oldest to newest:
 - 2026-03-14 added `ini` code block highlighting for sections, keys, values, and comments
 - 2026-03-14 added `cpp` code block highlighting with alias support for `c++`, `cc`, `cxx`, `hpp`, and `h`
 - 2026-03-14 extended `cpp` highlighting to distinguish common class names, function names, and variable identifiers
+- 2026-03-14 added `csharp` code block highlighting with alias support for `c#` and `cs`, including attributes, generic types, functions, and properties
 
 ## Current Styling Notes
 

@@ -490,3 +490,60 @@ public:
   expect(variables).toContain('TeamAScore');
   expect(variables).toContain('CurrentPhase');
 });
+
+test('highlights c# aliases with attributes, generics, functions, and properties', () => {
+  render(
+    <MarkdownPreview
+      source={`\`\`\`c#
+using System.Collections.Generic;
+
+[Serializable]
+public class DemoService
+{
+  public List<string> Names { get; private set; } = new();
+
+  public int Count { get; private set; }
+
+  public async Task ExecuteAsync()
+  {
+    var total = Count;
+    Count = Names.Count;
+  }
+}
+\`\`\``}
+    />
+  );
+
+  expect(screen.getByTestId('code-block-language')).toHaveTextContent('csharp');
+
+  const attributes = Array.from(document.querySelectorAll('.code-token-attribute')).map((node) =>
+    node.textContent?.trim()
+  );
+  const keywords = Array.from(document.querySelectorAll('.code-token-keyword')).map((node) =>
+    node.textContent?.trim()
+  );
+  const classNames = Array.from(document.querySelectorAll('.code-token-class-name')).map((node) =>
+    node.textContent?.trim()
+  );
+  const functions = Array.from(document.querySelectorAll('.code-token-function')).map((node) =>
+    node.textContent?.trim()
+  );
+  const properties = Array.from(document.querySelectorAll('.code-token-property')).map((node) =>
+    node.textContent?.trim()
+  );
+  const variables = Array.from(document.querySelectorAll('.code-token-variable')).map((node) =>
+    node.textContent?.trim()
+  );
+
+  expect(attributes).toContain('[Serializable]');
+  expect(keywords).toContain('using');
+  expect(keywords).toContain('public');
+  expect(keywords).toContain('async');
+  expect(classNames).toContain('DemoService');
+  expect(classNames).toContain('List');
+  expect(classNames).toContain('Task');
+  expect(functions).toContain('ExecuteAsync');
+  expect(properties).toContain('Names');
+  expect(properties).toContain('Count');
+  expect(variables).toContain('total');
+});

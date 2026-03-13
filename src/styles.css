@@ -499,6 +499,11 @@ label {
   font-weight: 700;
 }
 
+.code-token-attribute {
+  color: #c2410c;
+  font-weight: 700;
+}
+
 .code-token-class-name {
   color: #8b3f23;
   font-weight: 700;
@@ -506,6 +511,11 @@ label {
 
 .code-token-function {
   color: #18937b;
+  font-weight: 600;
+}
+
+.code-token-property {
+  color: #7c3aed;
   font-weight: 600;
 }
 
