@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import MarkdownPreview from './MarkdownPreview';
+import '../styles.css';
 
 test('renders plain markdown heading and paragraph content', () => {
   render(<MarkdownPreview source={'# Title\n\nHello'} />);
@@ -15,6 +16,32 @@ test('renders GFM tables and task lists', () => {
   );
   expect(screen.getByRole('checkbox')).toBeChecked();
   expect(screen.getByRole('table')).toBeInTheDocument();
+});
+
+test('renders inline code with dedicated inline styling hook', () => {
+  render(
+    <MarkdownPreview
+      source={'- `<HARD-GATE>`: no implementation skills\n- Graphviz with `writing-plans` terminal state'}
+    />
+  );
+
+  const inlineCodes = Array.from(document.querySelectorAll('li code'));
+
+  expect(inlineCodes).toHaveLength(2);
+  expect(inlineCodes[0]).toHaveClass('inline-code');
+  expect(inlineCodes[0]).toHaveTextContent('<HARD-GATE>');
+  expect(screen.queryByTestId('code-block')).not.toBeInTheDocument();
+});
+
+test('keeps ordered list markers on the same line as the list item text', () => {
+  const { container } = render(
+    <MarkdownPreview
+      source={'1. **brainstorming** - Activates before writing code.\n\n2. **using-git-worktrees** - Activates after design approval.'}
+    />
+  );
+
+  expect(container.querySelector('li > p')).toBeNull();
+  expect(screen.getByRole('list')).toBeInTheDocument();
 });
 
 test('routes mermaid and dlgraph fenced blocks into diagram containers', () => {

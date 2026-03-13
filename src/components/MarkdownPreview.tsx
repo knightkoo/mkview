@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { Children, isValidElement, useState } from 'react';
+import type { ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -26,8 +27,9 @@ export default function MarkdownPreview({
     code({ className, children, ...props }) {
       const language = normalizeLanguage(className);
       if (!language || !isDiagramLanguage(language)) {
+        const inlineClassName = className ? className : 'inline-code';
         return (
-          <code className={className} {...props}>
+          <code className={inlineClassName} {...props}>
             {children}
           </code>
         );
@@ -66,6 +68,21 @@ export default function MarkdownPreview({
           : extractCodeText(children);
 
       return <CodeBlock language={language ?? undefined} source={source} />;
+    },
+    li({ children, node: _node, ...props }) {
+      const childNodes = Children.toArray(children).filter((child) => {
+        return typeof child !== 'string' || child.trim().length > 0;
+      });
+      const paragraphChild =
+        childNodes.length === 1 && isValidElement<{ children?: ReactNode }>(childNodes[0])
+          ? childNodes[0]
+          : null;
+      const content =
+        paragraphChild?.type === 'p'
+          ? paragraphChild.props.children
+          : children;
+
+      return <li {...props}>{content}</li>;
     }
   };
 
