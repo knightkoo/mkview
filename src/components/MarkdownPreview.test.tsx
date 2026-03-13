@@ -53,6 +53,25 @@ test('renders inline code with dedicated inline styling hook', () => {
   expect(screen.queryByTestId('code-block')).not.toBeInTheDocument();
 });
 
+test('renders inline and display math expressions', () => {
+  const { container } = render(
+    <MarkdownPreview
+      source={`Inline equation: $E = mc^2$
+
+Display equations:
+
+$$\\frac{\\partial f}{\\partial x} = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}$$
+
+$$\\sum_{i=1}^{n} i^2 = \\frac{n(n+1)(2n+1)}{6}$$`}
+    />
+  );
+
+  expect(container.querySelector('.katex')).toBeInTheDocument();
+  expect(container.querySelectorAll('.katex-display')).toHaveLength(2);
+  expect(screen.getByText('Inline equation:')).toBeInTheDocument();
+  expect(screen.getByText('Display equations:')).toBeInTheDocument();
+});
+
 test('keeps ordered list markers on the same line as the list item text', () => {
   const { container } = render(
     <MarkdownPreview

@@ -3,10 +3,13 @@ import type { ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import CodeBlock from './CodeBlock';
 import DiagramBlock from './DiagramBlock';
 import { extractCodeText, isDiagramLanguage, normalizeLanguage } from '../lib/diagramBlock';
 import { extractFrontmatter } from '../lib/frontmatter';
+import { normalizeDisplayMath } from '../lib/math';
 import {
   readDroppedMarkdownFile,
   UnsupportedDroppedFileError
@@ -28,6 +31,7 @@ export default function MarkdownPreview({
   const [isDragActive, setIsDragActive] = useState(false);
   const panelRef = useRef<HTMLElement | null>(null);
   const { content, metadata } = extractFrontmatter(source);
+  const normalizedContent = normalizeDisplayMath(content);
 
   useLayoutEffect(() => {
     if (!panelRef.current) {
@@ -167,8 +171,12 @@ export default function MarkdownPreview({
             </table>
           </section>
         ) : null}
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-          {content}
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm, remarkMath]}
+          rehypePlugins={[rehypeKatex]}
+          components={components}
+        >
+          {normalizedContent}
         </ReactMarkdown>
       </div>
     </section>

@@ -17,6 +17,7 @@ Current product shape:
 
 ### Markdown Rendering
 - GFM rendering via `react-markdown` + `remark-gfm`
+- Math rendering via `remark-math` + `rehype-katex`
 - YAML frontmatter extraction and rendering as a metadata table above the main body
 - Plain fenced code blocks rendered as styled code cards
 - Single line breaks in normal Markdown prose are preserved in preview using CSS `white-space: pre-line`
@@ -115,6 +116,7 @@ Key milestones, oldest to newest:
 - 2026-03-14 extended `cpp` highlighting to distinguish common class names, function names, and variable identifiers
 - 2026-03-14 added `csharp` code block highlighting with alias support for `c#` and `cs`, including attributes, generic types, functions, and properties
 - 2026-03-14 extended `javascript` highlighting to distinguish common class names, function names, properties, and variables
+- 2026-03-14 added math equation rendering for `$...$` inline math and `$$...$$` display math
 
 ## Current Styling Notes
 
