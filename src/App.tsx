@@ -7,6 +7,7 @@ const DEFAULT_INPUT_WIDTH = 420;
 const MIN_INPUT_WIDTH = 320;
 const MAX_INPUT_WIDTH = 900;
 const RESIZE_HANDLE_WIDTH = 12;
+const STACKED_LAYOUT_BREAKPOINT = 960;
 const STORAGE_KEY = 'markdown-viewer.input-width';
 const SOURCE_STORAGE_KEY = 'markdown-viewer.session-source';
 
@@ -15,10 +16,15 @@ function getInitialSource() {
   return saved ?? sampleMarkdown;
 }
 
+function getIsStackedLayout() {
+  return window.innerWidth < STACKED_LAYOUT_BREAKPOINT;
+}
+
 export default function App() {
   const [source, setSource] = useState(getInitialSource);
   const [inputWidth, setInputWidth] = useState(DEFAULT_INPUT_WIDTH);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [isNarrowViewport, setIsNarrowViewport] = useState(getIsStackedLayout);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -39,6 +45,19 @@ export default function App() {
   useEffect(() => {
     window.sessionStorage.setItem(SOURCE_STORAGE_KEY, source);
   }, [source]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsNarrowViewport(getIsStackedLayout());
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  const isSidebarHidden = sidebarCollapsed || isNarrowViewport;
 
   function startResize(startX: number) {
     const handleMove = (event: MouseEvent) => {
@@ -66,7 +85,7 @@ export default function App() {
 
   return (
     <>
-      {sidebarCollapsed ? (
+      {sidebarCollapsed && !isNarrowViewport ? (
         <button
           type="button"
           className="sidebar-reopen-button"
@@ -81,12 +100,12 @@ export default function App() {
       <main
         className="app-shell"
         style={{
-          gridTemplateColumns: sidebarCollapsed
+          gridTemplateColumns: isSidebarHidden
             ? '0px 0px minmax(0, 1fr)'
             : `${inputWidth}px ${RESIZE_HANDLE_WIDTH}px minmax(0, 1fr)`
         }}
       >
-        {sidebarCollapsed ? null : (
+        {isSidebarHidden ? null : (
           <MarkdownInputPanel
             source={source}
             onChange={setSource}
@@ -95,7 +114,7 @@ export default function App() {
             }}
           />
         )}
-        {sidebarCollapsed ? null : (
+        {isSidebarHidden ? null : (
           <div
             className="resize-handle"
             data-testid="resize-handle"
@@ -111,7 +130,7 @@ export default function App() {
         <MarkdownPreview
           source={source}
           onSourceChange={setSource}
-          style={sidebarCollapsed ? { gridColumn: '3' } : undefined}
+          style={isSidebarHidden ? { gridColumn: '3' } : undefined}
         />
       </main>
     </>

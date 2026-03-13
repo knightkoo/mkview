@@ -118,3 +118,19 @@ test('restores the current markdown source after remounting within the same brow
 
   expect(screen.getByDisplayValue('# Persisted Draft')).toBeInTheDocument();
 });
+
+test('forces the sidebar closed on narrow viewports and hides the resize handle', () => {
+  window.innerWidth = 700;
+  window.sessionStorage.setItem('markdown-viewer.session-source', '# Narrow');
+
+  render(<App />);
+
+  expect(screen.getByRole('main')).toHaveStyle({
+    gridTemplateColumns: '0px 0px minmax(0, 1fr)'
+  });
+  expect(screen.getByTestId('preview-panel')).toHaveStyle({
+    gridColumn: '3'
+  });
+  expect(screen.queryByTestId('resize-handle')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /expand sidebar/i })).not.toBeInTheDocument();
+});
