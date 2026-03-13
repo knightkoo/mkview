@@ -1,9 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import App from './App';
 
 beforeEach(() => {
   window.localStorage.clear();
   window.sessionStorage.clear();
+  window.alert = vi.fn();
 });
 
 test('renders markdown input and preview regions', () => {
@@ -92,18 +93,45 @@ test('uses the full preview panel width for markdown content', () => {
 
 test('loads markdown text when a file is dropped on the preview panel', async () => {
   render(<App />);
+  const previewPanel = screen.getByTestId('preview-panel');
+  const input = screen.getByLabelText(/markdown input/i) as HTMLTextAreaElement;
+  previewPanel.scrollTop = 240;
+  input.scrollTop = 180;
 
   const file = new File(['# Preview Drop'], 'preview.md', { type: 'text/markdown' });
 
-  fireEvent.dragOver(screen.getByTestId('preview-panel'), {
+  fireEvent.dragOver(previewPanel, {
     dataTransfer: { files: [file] }
   });
 
-  fireEvent.drop(screen.getByTestId('preview-panel'), {
+  fireEvent.drop(previewPanel, {
     dataTransfer: { files: [file] }
   });
 
   expect(await screen.findByDisplayValue('# Preview Drop')).toBeInTheDocument();
+  expect(previewPanel.scrollTop).toBe(0);
+  expect(input.scrollTop).toBe(0);
+});
+
+test('rejects non-markdown files on drop and preserves the current content', async () => {
+  render(<App />);
+  const previewPanel = screen.getByTestId('preview-panel');
+  const input = screen.getByLabelText(/markdown input/i) as HTMLTextAreaElement;
+  const initialValue = input.value;
+  const file = new File(['plain text'], 'notes.txt', { type: 'text/plain' });
+
+  fireEvent.dragOver(previewPanel, {
+    dataTransfer: { files: [file] }
+  });
+
+  fireEvent.drop(previewPanel, {
+    dataTransfer: { files: [file] }
+  });
+
+  await waitFor(() => {
+    expect(window.alert).toHaveBeenCalledWith('This file type is not allowed.');
+  });
+  expect(input).toHaveValue(initialValue);
 });
 
 test('restores the current markdown source after remounting within the same browser session', () => {

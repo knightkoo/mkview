@@ -1,18 +1,34 @@
-import { useState } from 'react';
-import { readDroppedMarkdownFile } from '../lib/readDroppedMarkdownFile';
+import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  readDroppedMarkdownFile,
+  UnsupportedDroppedFileError
+} from '../lib/readDroppedMarkdownFile';
 
 type MarkdownInputPanelProps = {
   source: string;
   onChange: (value: string) => void;
   onCollapse: () => void;
+  onDropSource?: (value: string) => void;
+  resetScrollKey?: number;
 };
 
 export default function MarkdownInputPanel({
   source,
   onChange,
-  onCollapse
+  onCollapse,
+  onDropSource,
+  resetScrollKey = 0
 }: MarkdownInputPanelProps) {
   const [isDragActive, setIsDragActive] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!textareaRef.current) {
+      return;
+    }
+
+    textareaRef.current.scrollTop = 0;
+  }, [resetScrollKey]);
 
   return (
     <section
@@ -35,11 +51,25 @@ export default function MarkdownInputPanel({
       onDrop={(event) => {
         event.preventDefault();
         setIsDragActive(false);
-        void readDroppedMarkdownFile(event.dataTransfer.files).then((text) => {
-          if (text !== null) {
-            onChange(text);
-          }
-        });
+        void readDroppedMarkdownFile(event.dataTransfer.files)
+          .then((text) => {
+            if (text !== null) {
+              if (onDropSource) {
+                onDropSource(text);
+                return;
+              }
+
+              onChange(text);
+            }
+          })
+          .catch((error: unknown) => {
+            if (error instanceof UnsupportedDroppedFileError) {
+              window.alert('This file type is not allowed.');
+              return;
+            }
+
+            throw error;
+          });
       }}
     >
       <div className="input-panel-header" data-testid="input-panel-header">
@@ -56,6 +86,7 @@ export default function MarkdownInputPanel({
         </button>
       </div>
       <textarea
+        ref={textareaRef}
         id="markdown-input"
         aria-label="Markdown Input"
         placeholder="Paste Markdown here"

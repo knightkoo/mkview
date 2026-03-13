@@ -1,4 +1,4 @@
-import { Children, isValidElement, useState } from 'react';
+import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
@@ -7,21 +7,35 @@ import CodeBlock from './CodeBlock';
 import DiagramBlock from './DiagramBlock';
 import { extractCodeText, isDiagramLanguage, normalizeLanguage } from '../lib/diagramBlock';
 import { extractFrontmatter } from '../lib/frontmatter';
-import { readDroppedMarkdownFile } from '../lib/readDroppedMarkdownFile';
+import {
+  readDroppedMarkdownFile,
+  UnsupportedDroppedFileError
+} from '../lib/readDroppedMarkdownFile';
 
 type MarkdownPreviewProps = {
   source: string;
   onSourceChange?: (value: string) => void;
   style?: React.CSSProperties;
+  resetScrollKey?: number;
 };
 
 export default function MarkdownPreview({
   source,
   onSourceChange,
-  style
+  style,
+  resetScrollKey = 0
 }: MarkdownPreviewProps) {
   const [isDragActive, setIsDragActive] = useState(false);
+  const panelRef = useRef<HTMLElement | null>(null);
   const { content, metadata } = extractFrontmatter(source);
+
+  useLayoutEffect(() => {
+    if (!panelRef.current) {
+      return;
+    }
+
+    panelRef.current.scrollTop = 0;
+  }, [resetScrollKey]);
 
   const components: Components = {
     code({ className, children, ...props }) {
@@ -88,6 +102,7 @@ export default function MarkdownPreview({
 
   return (
     <section
+      ref={panelRef}
       aria-label="Markdown Preview"
       data-testid="preview-panel"
       style={style}
@@ -113,11 +128,20 @@ export default function MarkdownPreview({
           return;
         }
 
-        void readDroppedMarkdownFile(event.dataTransfer.files).then((text) => {
-          if (text !== null) {
-            onSourceChange(text);
-          }
-        });
+        void readDroppedMarkdownFile(event.dataTransfer.files)
+          .then((text) => {
+            if (text !== null) {
+              onSourceChange(text);
+            }
+          })
+          .catch((error: unknown) => {
+            if (error instanceof UnsupportedDroppedFileError) {
+              window.alert('This file type is not allowed.');
+              return;
+            }
+
+            throw error;
+          });
       }}
     >
       <div className="markdown-preview">

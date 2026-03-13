@@ -1,10 +1,31 @@
+import { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import MarkdownInputPanel from './MarkdownInputPanel';
 
 test('loads markdown text when a file is dropped on the input panel', async () => {
-  const onChange = vi.fn();
+  function TestHarness() {
+    const [source, setSource] = useState('');
+    const [resetScrollKey, setResetScrollKey] = useState(0);
 
-  render(<MarkdownInputPanel source="" onChange={onChange} onCollapse={vi.fn()} />);
+    function handleDroppedSource(nextSource: string) {
+      setSource(nextSource);
+      setResetScrollKey((current) => current + 1);
+    }
+
+    return (
+      <MarkdownInputPanel
+        source={source}
+        onChange={setSource}
+        onDropSource={handleDroppedSource}
+        resetScrollKey={resetScrollKey}
+        onCollapse={vi.fn()}
+      />
+    );
+  }
+
+  render(<TestHarness />);
+  const textarea = screen.getByLabelText(/markdown input/i) as HTMLTextAreaElement;
+  textarea.scrollTop = 180;
 
   const file = new File(['# Dropped'], 'dragged.md', { type: 'text/markdown' });
 
@@ -17,8 +38,9 @@ test('loads markdown text when a file is dropped on the input panel', async () =
   });
 
   await waitFor(() => {
-    expect(onChange).toHaveBeenCalledWith('# Dropped');
+    expect(textarea).toHaveValue('# Dropped');
   });
+  expect(textarea.scrollTop).toBe(0);
 });
 
 test('uses the full input panel as the markdown textarea surface', () => {

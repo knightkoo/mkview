@@ -25,6 +25,7 @@ export default function App() {
   const [inputWidth, setInputWidth] = useState(DEFAULT_INPUT_WIDTH);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isNarrowViewport, setIsNarrowViewport] = useState(getIsStackedLayout);
+  const [resetScrollKey, setResetScrollKey] = useState(0);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -58,6 +59,11 @@ export default function App() {
   }, []);
 
   const isSidebarHidden = sidebarCollapsed || isNarrowViewport;
+
+  function handleDroppedSource(nextSource: string) {
+    setSource(nextSource);
+    setResetScrollKey((current) => current + 1);
+  }
 
   function startResize(startX: number) {
     const handleMove = (event: MouseEvent) => {
@@ -109,6 +115,8 @@ export default function App() {
           <MarkdownInputPanel
             source={source}
             onChange={setSource}
+            onDropSource={handleDroppedSource}
+            resetScrollKey={resetScrollKey}
             onCollapse={() => {
               setSidebarCollapsed(true);
             }}
@@ -129,7 +137,8 @@ export default function App() {
         )}
         <MarkdownPreview
           source={source}
-          onSourceChange={setSource}
+          onSourceChange={handleDroppedSource}
+          resetScrollKey={resetScrollKey}
           style={isSidebarHidden ? { gridColumn: '3' } : undefined}
         />
       </main>
